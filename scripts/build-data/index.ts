@@ -4,6 +4,7 @@
  *   <data>/xml/<collection>/*.xml   charters (collection = folder name, e.g. "fulda")
  *   <data>/indices/*.xml            central index files (persons, places, orgs, relations)
  *   <data>/images/[<collection>/]*  facsimile images named in graphic/@url, copied to public/images
+ *   <data>/iiif-cache/              fetched IIIF manifests (facsimile/@sameAs), for offline builds
  *
  * <data> is ./data (git-ignored working data) or the folder given with --data,
  * e.g. --data fixtures for the committed sample data.
@@ -33,6 +34,7 @@ import type {
     EntityKind,
 } from "../../shared/types"
 import { parseCharter } from "./charter"
+import { canvases, loadManifest, normLabel, type Canvas } from "./iiif"
 import { emptyIndices, readIndices } from "./indices"
 import { attr, descendants, parseXml, type El } from "./tei"
 import type { SearchDoc } from "../../shared/search"
@@ -136,6 +138,7 @@ for (const f of xmlFiles(INDEX_DIR)) loadIndexFile(f)
 
 // ---- 2. charters --------------------------------------------------------------
 const charters: Charter[] = []
+const charterFiles = new Map<string, string>() // charter id -> XML file (relative)
 const collections = existsSync(XML_DIR)
     ? readdirSync(XML_DIR, { withFileTypes: true })
           .filter((d) => d.isDirectory())
@@ -150,6 +153,7 @@ for (const collection of collections) {
         // charters may also carry their own standOff index blocks
         readIndices(tei, idx, (m) => issues.push({ level: "warning", file: rel(f), message: m }))
         const id = `${collection}-${basename(f, ".xml")}`
+        charterFiles.set(id, rel(f))
         charters.push(
             parseCharter(tei, {
                 file: rel(f),
@@ -296,7 +300,53 @@ function personNetwork(): PersonNetwork {
     return { edges: [...cooc.values()].map((e) => [e.source, e.target, e.charters.length]), relations }
 }
 
-// ---- 5. facsimile images ---------------------------------------------------------
+// ---- 5. IIIF manifests ------------------------------------------------------------
+// facsimile/@sameAs: a manifest URL (fetched, cached in <data>/iiif-cache/ for offline
+// builds) or a file path relative to the charter. Pages that name no IIIF service
+// themselves get the one of their canvas (surface/@sameAs, else matched by label).
+const IIIF_CACHE = join(DATA, "iiif-cache")
+const manifests = new Map<string, Promise<Canvas[] | null>>()
+function manifestCanvases(ref: string, file: string): Promise<Canvas[] | null> {
+    const key = /^https?:/i.test(ref) ? ref : resolve(ROOT, dirname(file), ref)
+    let loaded = manifests.get(key)
+    if (!loaded) {
+        loaded = loadManifest(key, IIIF_CACHE).then(({ manifest, note, error }) => {
+            if (note) issues.push({ level: "warning", file, message: `IIIF manifest ${ref} ${note}` })
+            if (error) issues.push({ level: "warning", file, message: `IIIF manifest ${ref} ${error}` })
+            return manifest ? canvases(manifest) : null
+        })
+        manifests.set(key, loaded)
+    }
+    return loaded
+}
+for (const c of charters) {
+    for (const p of c.pages) {
+        if (!p.manifest || p.iiif) continue
+        const file = charterFiles.get(c.id) ?? c.id
+        const list = await manifestCanvases(p.manifest, file)
+        if (!list) continue
+        const canvas = p.canvas
+            ? list.find((v) => v.id === p.canvas)
+            : list.find((v) => normLabel(v.label) === normLabel(p.label))
+        if (!canvas) {
+            issues.push({
+                level: "warning",
+                file,
+                message: p.canvas
+                    ? `canvas ${p.canvas} (page ${p.label}) not in IIIF manifest ${p.manifest}`
+                    : `no canvas labelled "${p.label}" in IIIF manifest ${p.manifest}`,
+            })
+            continue
+        }
+        p.canvas = canvas.id
+        // a local manifest path means nothing in the browser
+        if (!/^https?:/i.test(p.manifest)) delete p.manifest
+        if (canvas.service) p.iiif = canvas.service + "/info.json"
+        else if (canvas.image && !p.image) p.image = canvas.image
+    }
+}
+
+// ---- 6. facsimile images ---------------------------------------------------------
 // graphic/@url is a file name ("2v.jpg"). It is looked up in <data>/images/<collection>/
 // first (page names repeat across collections), then in <data>/images/. Found files are
 // copied to public/images/ and page.image becomes the path below /images/.
@@ -309,7 +359,7 @@ for (const c of charters) {
         if (!found) {
             issues.push({
                 level: "warning",
-                file: c.file,
+                file: charterFiles.get(c.id) ?? c.id,
                 message: `image "${p.image}" (page ${p.label}) not found in ${rel(IMAGE_DIR)}/${c.collection}/ or ${rel(IMAGE_DIR)}/`,
             })
             continue
@@ -319,7 +369,7 @@ for (const c of charters) {
     }
 }
 
-// ---- 6. write -------------------------------------------------------------------
+// ---- 7. write -------------------------------------------------------------------
 rmSync(OUT, { recursive: true, force: true })
 mkdirSync(join(OUT, "charters"), { recursive: true })
 const write = (name: string, data: unknown) => writeFileSync(join(OUT, name), JSON.stringify(data))

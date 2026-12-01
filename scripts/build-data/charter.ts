@@ -48,9 +48,19 @@ export function parseCharter(tei: El, ctx: CharterContext): Charter {
     // A surface may hold several <graphic>s: a plain image (file name or URL) and/or a
     // IIIF Image API service, recognised by a url ending in "info.json" or by
     // @mimeType="application/ld+json". The viewer prefers IIIF and falls back to the image.
-    const pages: PageRef[] = children(child(tei, "facsimile"), "surface").map((s) => {
+    // A IIIF manifest on facsimile/@sameAs is resolved by the build (iiif.ts): each surface
+    // takes the image service of the canvas named in surface/@sameAs, else of the canvas
+    // whose label matches the page label ("fol. 3r" = "3r").
+    const facsimile = child(tei, "facsimile")
+    const manifest = attr(facsimile, "sameAs")?.trim() || undefined
+    const pages: PageRef[] = children(facsimile, "surface").map((s) => {
         const id = xmlId(s) ?? ""
         const page: PageRef = { id, label: id.replace(/^f-/, ""), image: "" }
+        if (manifest) {
+            page.manifest = manifest
+            const canvas = attr(s, "sameAs")?.trim()
+            if (canvas) page.canvas = canvas
+        }
         for (const g of children(s, "graphic")) {
             const url = attr(g, "url")?.trim()
             if (!url) continue
@@ -58,7 +68,8 @@ export function parseCharter(tei: El, ctx: CharterContext): Charter {
             if (iiif && !page.iiif) page.iiif = /\/info\.json$/i.test(url) ? url : url.replace(/\/?$/, "/info.json")
             else if (!iiif && !page.image) page.image = url
         }
-        if (!page.image && !page.iiif) ctx.issue("warning", `<surface xml:id="${id}"> has no <graphic url>`)
+        if (!page.image && !page.iiif && !manifest)
+            ctx.issue("warning", `<surface xml:id="${id}"> has no <graphic url>`)
         return page
     })
     const pageIds = new Set(pages.map((p) => p.id))

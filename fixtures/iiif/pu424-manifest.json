@@ -1,0 +1,129 @@
+{
+  "@context": "http://iiif.io/api/presentation/3/context.json",
+  "id": "https://example.org/iiif/pu424/manifest.json",
+  "type": "Manifest",
+  "label": {
+    "none": [
+      "Pu 424 (sample manifest, all pages show the iiif.io reference image)"
+    ]
+  },
+  "items": [
+    {
+      "id": "https://example.org/iiif/pu424/canvas/2v",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "fol. 2v"
+        ]
+      },
+      "width": 3505,
+      "height": 4890,
+      "items": [
+        {
+          "id": "https://example.org/iiif/pu424/canvas/2v/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/pu424/canvas/2v/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://example.org/iiif/pu424/canvas/2v",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 3505,
+                "height": 4890,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "type": "ImageService3",
+                    "profile": "level1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://example.org/iiif/pu424/canvas/3r",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "fol. 3r"
+        ]
+      },
+      "width": 3505,
+      "height": 4890,
+      "items": [
+        {
+          "id": "https://example.org/iiif/pu424/canvas/3r/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/pu424/canvas/3r/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://example.org/iiif/pu424/canvas/3r",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 3505,
+                "height": 4890,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "type": "ImageService3",
+                    "profile": "level1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://example.org/iiif/pu424/canvas/3v",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "fol. 3v"
+        ]
+      },
+      "width": 3505,
+      "height": 4890,
+      "items": [
+        {
+          "id": "https://example.org/iiif/pu424/canvas/3v/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/pu424/canvas/3v/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://example.org/iiif/pu424/canvas/3v",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 3505,
+                "height": 4890,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "type": "ImageService3",
+                    "profile": "level1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

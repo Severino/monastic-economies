@@ -26,6 +26,10 @@ export interface PageRef {
     image: string
     /** IIIF Image API service: URL of its info.json */
     iiif?: string
+    /** IIIF Presentation manifest (facsimile/@sameAs) the page was looked up in */
+    manifest?: string
+    /** canvas of that manifest (surface/@sameAs, or found by label) */
+    canvas?: string
 }
 
 export type EntityKind = "person" | "place" | "org" | "unresolved"

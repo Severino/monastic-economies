@@ -72,12 +72,12 @@
 		</fileDesc>
 	</teiHeader>
 
-	<facsimile>
+	<facsimile sameAs="../../iiif/pu424-manifest.json">
 		<!-- comment removed -->
 		<surface xml:id="f-2v">
 			<graphic url="2v.jpg"/>
 		</surface>
-		<surface xml:id="f-3r">
+		<surface xml:id="f-3r" sameAs="https://example.org/iiif/pu424/canvas/3r">
 			<graphic url="3r.jpg"/>
 		</surface>
 	</facsimile>
