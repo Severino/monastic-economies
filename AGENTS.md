@@ -22,6 +22,7 @@ UI language: **English**.
 ## Coding Style
 
 ### Vue
+
 - Use a line-break that is compatible with: "html.format.wrapAttributes": "force-expand-multiline"
 - always retain order of blocks: <template /><script /><style />
 
@@ -38,6 +39,9 @@ UI language: **English**.
 - Coordinates: `<geo decls="WGS84/y-x">` holds "lat, lon" or WKT-like `Point(lat lon)`; the order follows `@decls`.
 - Books are derived from `msDesc/msIdentifier/idno` (book page postponed, keep it in mind).
 - Facsimile images belong to **pages** (`surface`), not charters; one page can belong to several charters.
+- Facsimile images live in `<data>/images/<collection>/` (or `<data>/images/` when names are unique), named as in
+  `graphic/@url`. The build copies the used ones to `public/images/` (git-ignored) and reports missing ones;
+  full URLs in `@url` are used as they are. `fixtures/images/` holds placeholder images only.
 - When real data shows a structure the fixtures don't cover, add a pseudonymized example to `fixtures/`.
   The pseudonymize tool keeps structure, IDs and enumerated attributes and replaces all words.
 
@@ -201,4 +205,4 @@ UI language: **English**.
   `feat-<topic>` for features, `fix-<topic>` for bugs (e.g. `feat-map`, `fix-missing-charter-description`).
 - Before pushing: `npm run format:check` and `npm run generate:sample` (must prerender without errors);
   check UI changes in a browser on desktop and phone width.
-- Never commit real data, `build-report.json` or `public/data`.
+- Never commit real data, `build-report.json`, `public/data` or `public/images`.
