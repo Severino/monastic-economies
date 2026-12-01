@@ -32,6 +32,31 @@ export interface PageRef {
     canvas?: string
 }
 
+/** A charter on a facsimile page (for the page list of a whole manuscript). */
+export interface FacsimileCharter {
+    id: CharterId
+    collection: string
+    number: string
+    title: string
+}
+
+/** One page of a whole manuscript (all canvases of a IIIF manifest). */
+export interface FacsimilePage {
+    /** page key, used in ?page=: the charter's pb/@n where a charter has the page, else the canvas label */
+    label: string
+    iiif?: string
+    image?: string
+    /** small preview image URL */
+    thumb?: string
+    /** charters (partly) on this page */
+    charters: FacsimileCharter[]
+}
+
+/** public/data/facsimiles/<key>.json, fetched by the viewer in the browser */
+export interface Facsimile {
+    pages: FacsimilePage[]
+}
+
 export type EntityKind = "person" | "place" | "org" | "unresolved"
 
 export interface Mention {
@@ -54,6 +79,8 @@ export interface Charter {
     number: string
     altNumber?: string
     title: string
+    /** key of the whole manuscript's page list (public/data/facsimiles/<key>.json), when it comes from a IIIF manifest */
+    facsimile?: string
     date: DateSpec
     locus: { from?: string; to?: string }
     language?: string

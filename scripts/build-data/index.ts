@@ -30,11 +30,15 @@ import type {
     PersonNetwork,
     CatalogEntry,
     Charter,
+    CharterId,
     CharterLink,
     EntityKind,
+    Facsimile,
+    FacsimilePage,
 } from "../../shared/types"
 import { parseCharter } from "./charter"
-import { canvases, loadManifest, normLabel, type Canvas } from "./iiif"
+import { canvases, loadManifest, normLabel, shortLabel, type Canvas } from "./iiif"
+import { createHash } from "node:crypto"
 import { emptyIndices, readIndices } from "./indices"
 import { attr, descendants, parseXml, type El } from "./tei"
 import type { SearchDoc } from "../../shared/search"
@@ -306,8 +310,10 @@ function personNetwork(): PersonNetwork {
 // themselves get the one of their canvas (surface/@sameAs, else matched by label).
 const IIIF_CACHE = join(DATA, "iiif-cache")
 const manifests = new Map<string, Promise<Canvas[] | null>>()
+const manifestKey = (ref: string, file: string) => (/^https?:/i.test(ref) ? ref : resolve(ROOT, dirname(file), ref))
+const charterManifest = new Map<CharterId, string>() // charter -> manifest key
 function manifestCanvases(ref: string, file: string): Promise<Canvas[] | null> {
-    const key = /^https?:/i.test(ref) ? ref : resolve(ROOT, dirname(file), ref)
+    const key = manifestKey(ref, file)
     let loaded = manifests.get(key)
     if (!loaded) {
         loaded = loadManifest(key, IIIF_CACHE).then(({ manifest, note, error }) => {
@@ -321,9 +327,11 @@ function manifestCanvases(ref: string, file: string): Promise<Canvas[] | null> {
 }
 for (const c of charters) {
     for (const p of c.pages) {
-        if (!p.manifest || p.iiif) continue
+        if (!p.manifest) continue
         const file = charterFiles.get(c.id) ?? c.id
         const list = await manifestCanvases(p.manifest, file)
+        if (list) charterManifest.set(c.id, manifestKey(p.manifest, file))
+        if (p.iiif) continue
         if (!list) continue
         const canvas = p.canvas
             ? list.find((v) => v.id === p.canvas)
@@ -344,6 +352,35 @@ for (const c of charters) {
         if (canvas.service) p.iiif = canvas.service + "/info.json"
         else if (canvas.image && !p.image) p.image = canvas.image
     }
+}
+
+// whole manuscripts: every canvas of a manifest, with the charters on it, so the viewer
+// can page through the whole book (public/data/facsimiles/<key>.json)
+const facsimiles = new Map<string, Facsimile>() // file key -> page list
+for (const [key, loaded] of manifests) {
+    const list = await loaded
+    const users = charters.filter((c) => charterManifest.get(c.id) === key)
+    if (!list?.length || !users.length) continue
+    const fileKey = createHash("sha1").update(key).digest("hex").slice(0, 12)
+    const seen = new Set<string>()
+    const pages: FacsimilePage[] = list.map((canvas, i) => {
+        const on = users.filter((c) => c.pages.some((p) => p.canvas === canvas.id))
+        let label = on[0]?.pages.find((p) => p.canvas === canvas.id)?.label || shortLabel(canvas.label) || String(i + 1)
+        if (seen.has(label)) label = `${label} (${i + 1})`
+        seen.add(label)
+        const page: FacsimilePage = {
+            label,
+            charters: on.map((c) => ({ id: c.id, collection: c.collection, number: c.number, title: c.title })),
+        }
+        if (canvas.service) page.iiif = canvas.service + "/info.json"
+        else if (canvas.image) page.image = canvas.image
+        // the manifest's own thumbnail, else a small rendition from the image service
+        const thumb = canvas.thumb ?? (canvas.service ? `${canvas.service}/full/,160/0/default.jpg` : canvas.image)
+        if (thumb) page.thumb = thumb
+        return page
+    })
+    facsimiles.set(fileKey, { pages })
+    for (const c of users) c.facsimile = fileKey
 }
 
 // ---- 6. facsimile images ---------------------------------------------------------
@@ -385,6 +422,9 @@ write("books.json", [...books.values()])
 write("places.geojson", geojson)
 // title, reading text and entity names per charter, for the catalog search (loaded lazily)
 write("search.json", search)
+// whole manuscripts (IIIF manifests) for paging through the book, fetched by the viewer
+if (facsimiles.size) mkdirSync(join(OUT, "facsimiles"))
+for (const [key, f] of facsimiles) write(`facsimiles/${key}.json`, f)
 
 // images: copy only what changed (they can be large), drop what is no longer used
 const fresh = (src: string, dest: string) => {
@@ -417,7 +457,7 @@ const warnings = issues.filter((i) => i.level === "warning")
 console.log(
     `index files: ${[...indexFiles].map(rel).join(", ") || "none"}\n` +
         `charters: ${charters.length}, persons: ${idx.persons.size}, places: ${idx.places.size}, orgs: ${idx.orgs.size}, ` +
-        `relations: ${idx.relations.length}, images: ${images.size} -> public/images, IIIF manifests: ${manifests.size}\n` +
+        `relations: ${idx.relations.length}, images: ${images.size} -> public/images, IIIF manifests: ${manifests.size} (${facsimiles.size} with charters)\n` +
         `issues: ${errors.length} error(s), ${warnings.length} warning(s) -> ${REPORT}`,
 )
 for (const i of errors) console.log(`  [error] ${i.file}: ${i.message}`)

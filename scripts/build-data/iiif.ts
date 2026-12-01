@@ -12,6 +12,8 @@ export interface Canvas {
     service?: string
     /** the image itself (full URL), if there is no service */
     image?: string
+    /** small preview image from the manifest (canvas/@thumbnail), if any */
+    thumb?: string
 }
 
 type Json = any // manifests are loosely typed; read defensively
@@ -47,6 +49,7 @@ export function canvases(manifest: Json): Canvas[] {
             .map((c: Json) => ({
                 id: idOf(c) ?? "",
                 label: labelOf(c.label),
+                thumb: idOf(first(c.thumbnail)),
                 ...fromBody(first(first(c.items)?.items)?.body),
             }))
     }
@@ -54,9 +57,18 @@ export function canvases(manifest: Json): Canvas[] {
     return (first(manifest?.sequences)?.canvases ?? []).map((c: Json) => ({
         id: idOf(c) ?? "",
         label: labelOf(c.label),
+        thumb: idOf(first(c.thumbnail)),
         ...fromBody(first(c.images)?.resource),
     }))
 }
+
+/** "fol. 3r" -> "3r", "[3r]" -> "3r": the label without folio prefix and brackets */
+export const shortLabel = (s: string) =>
+    s
+        .trim()
+        .replace(/^(fol(io)?|f)\.?\s*/i, "")
+        .replace(/^\[(.*)\]$/, "$1")
+        .trim()
 
 /** "fol. 3r", "f. 3 r", "[3r]", "3r" -> "3r" */
 export const normLabel = (s: string) =>

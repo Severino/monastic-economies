@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { BookOpen, BookText, CalendarDays, Languages, Library, ScrollText, WrapText, X } from "lucide-vue-next"
+import { BookOpen, BookText, CalendarDays, Languages, Library, ScrollText, Undo2, WrapText, X } from "lucide-vue-next"
+import type { FacsimileCharter } from "#shared/types"
 
 // Self-contained view (loads its own data by id) so it can later be rendered
 // as a route *or* as a layer of the page stack.
@@ -59,6 +60,16 @@ function syncPage() {
         currentPage.value = label
     })
 }
+
+// pages of the whole manuscript that are not part of this charter: the transcript side
+// says so and links the charters on that page (charters from the viewer's page list)
+const sheetCharters = ref<FacsimileCharter[] | null>(null)
+const foreignPage = computed(() =>
+    charter.value && currentPage.value && !charter.value.pages.some((p) => p.label === currentPage.value)
+        ? currentPage.value
+        : null,
+)
+const otherCharters = computed(() => (sheetCharters.value ?? []).filter((c) => c.id !== props.id))
 
 // ---- action highlighting --------------------------------------------------------
 const actionTypes = computed(() => [...new Set(charter.value?.actions.flatMap((a) => a.types) ?? [])])
@@ -221,7 +232,13 @@ const entities = computed(() => {
     <div v-if="error" class="notice">Charter “{{ id }}” not found.</div>
     <article v-else-if="charter" class="split charter-view">
         <section class="pane facsimile" aria-label="Facsimile">
-            <FacsimileViewer :pages="charter.pages" :current="currentPage" @select="selectPage" />
+            <FacsimileViewer
+                :pages="charter.pages"
+                :current="currentPage"
+                :facsimile="charter.facsimile"
+                @select="selectPage"
+                @sheet="sheetCharters = $event"
+            />
             <Transition name="slide">
                 <aside v-if="panel === 'glossary'" id="glossary" class="side-panel entities" aria-label="Glossary">
                     <div class="side-panel-head">
@@ -361,6 +378,28 @@ const entities = computed(() => {
                     >
                         <ScrollText :size="15" aria-hidden="true" />
                         Source
+                    </button>
+                </div>
+                <div v-if="foreignPage" class="foreign-page" role="status">
+                    <p>
+                        <strong>fol. {{ foreignPage }}</strong> is not part of this charter.
+                        <template v-if="otherCharters.length">
+                            On this page:
+                            <template v-for="(c, i) in otherCharters" :key="c.id">
+                                <template v-if="i">, </template>
+                                <NuxtLink
+                                    :to="{ path: `/charters/${c.id}`, query: { page: foreignPage } }"
+                                    :title="c.title"
+                                >
+                                    {{ c.collection }} no. {{ c.number }}
+                                </NuxtLink>
+                            </template>
+                        </template>
+                        <template v-else-if="sheetCharters"> No transcribed charter on this page. </template>
+                    </p>
+                    <button type="button" class="toggle-btn" @click="selectPage(charter.pages[0]!.label)">
+                        <Undo2 :size="15" aria-hidden="true" />
+                        Back to fol. {{ charter.pages[0]?.label }}
                     </button>
                 </div>
             </header>

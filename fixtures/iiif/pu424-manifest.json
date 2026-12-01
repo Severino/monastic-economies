@@ -9,6 +9,123 @@
   },
   "items": [
     {
+      "id": "https://example.org/iiif/pu424/canvas/1r",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "fol. 1r"
+        ]
+      },
+      "width": 3505,
+      "height": 4890,
+      "items": [
+        {
+          "id": "https://example.org/iiif/pu424/canvas/1r/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/pu424/canvas/1r/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://example.org/iiif/pu424/canvas/1r",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 3505,
+                "height": 4890,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "type": "ImageService3",
+                    "profile": "level1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://example.org/iiif/pu424/canvas/1v",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "fol. 1v"
+        ]
+      },
+      "width": 3505,
+      "height": 4890,
+      "items": [
+        {
+          "id": "https://example.org/iiif/pu424/canvas/1v/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/pu424/canvas/1v/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://example.org/iiif/pu424/canvas/1v",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 3505,
+                "height": 4890,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "type": "ImageService3",
+                    "profile": "level1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://example.org/iiif/pu424/canvas/2r",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "fol. 2r"
+        ]
+      },
+      "width": 3505,
+      "height": 4890,
+      "items": [
+        {
+          "id": "https://example.org/iiif/pu424/canvas/2r/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/pu424/canvas/2r/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://example.org/iiif/pu424/canvas/2r",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 3505,
+                "height": 4890,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "type": "ImageService3",
+                    "profile": "level1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "https://example.org/iiif/pu424/canvas/2v",
       "type": "Canvas",
       "label": {
@@ -106,6 +223,708 @@
               "type": "Annotation",
               "motivation": "painting",
               "target": "https://example.org/iiif/pu424/canvas/3v",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 3505,
+                "height": 4890,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "type": "ImageService3",
+                    "profile": "level1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://example.org/iiif/pu424/canvas/4r",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "fol. 4r"
+        ]
+      },
+      "width": 3505,
+      "height": 4890,
+      "items": [
+        {
+          "id": "https://example.org/iiif/pu424/canvas/4r/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/pu424/canvas/4r/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://example.org/iiif/pu424/canvas/4r",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 3505,
+                "height": 4890,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "type": "ImageService3",
+                    "profile": "level1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://example.org/iiif/pu424/canvas/4v",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "fol. 4v"
+        ]
+      },
+      "width": 3505,
+      "height": 4890,
+      "items": [
+        {
+          "id": "https://example.org/iiif/pu424/canvas/4v/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/pu424/canvas/4v/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://example.org/iiif/pu424/canvas/4v",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 3505,
+                "height": 4890,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "type": "ImageService3",
+                    "profile": "level1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://example.org/iiif/pu424/canvas/5r",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "fol. 5r"
+        ]
+      },
+      "width": 3505,
+      "height": 4890,
+      "items": [
+        {
+          "id": "https://example.org/iiif/pu424/canvas/5r/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/pu424/canvas/5r/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://example.org/iiif/pu424/canvas/5r",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 3505,
+                "height": 4890,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "type": "ImageService3",
+                    "profile": "level1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://example.org/iiif/pu424/canvas/5v",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "fol. 5v"
+        ]
+      },
+      "width": 3505,
+      "height": 4890,
+      "items": [
+        {
+          "id": "https://example.org/iiif/pu424/canvas/5v/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/pu424/canvas/5v/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://example.org/iiif/pu424/canvas/5v",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 3505,
+                "height": 4890,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "type": "ImageService3",
+                    "profile": "level1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://example.org/iiif/pu424/canvas/6r",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "fol. 6r"
+        ]
+      },
+      "width": 3505,
+      "height": 4890,
+      "items": [
+        {
+          "id": "https://example.org/iiif/pu424/canvas/6r/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/pu424/canvas/6r/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://example.org/iiif/pu424/canvas/6r",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 3505,
+                "height": 4890,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "type": "ImageService3",
+                    "profile": "level1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://example.org/iiif/pu424/canvas/6v",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "fol. 6v"
+        ]
+      },
+      "width": 3505,
+      "height": 4890,
+      "items": [
+        {
+          "id": "https://example.org/iiif/pu424/canvas/6v/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/pu424/canvas/6v/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://example.org/iiif/pu424/canvas/6v",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 3505,
+                "height": 4890,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "type": "ImageService3",
+                    "profile": "level1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://example.org/iiif/pu424/canvas/7r",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "fol. 7r"
+        ]
+      },
+      "width": 3505,
+      "height": 4890,
+      "items": [
+        {
+          "id": "https://example.org/iiif/pu424/canvas/7r/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/pu424/canvas/7r/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://example.org/iiif/pu424/canvas/7r",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 3505,
+                "height": 4890,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "type": "ImageService3",
+                    "profile": "level1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://example.org/iiif/pu424/canvas/7v",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "fol. 7v"
+        ]
+      },
+      "width": 3505,
+      "height": 4890,
+      "items": [
+        {
+          "id": "https://example.org/iiif/pu424/canvas/7v/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/pu424/canvas/7v/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://example.org/iiif/pu424/canvas/7v",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 3505,
+                "height": 4890,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "type": "ImageService3",
+                    "profile": "level1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://example.org/iiif/pu424/canvas/8r",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "fol. 8r"
+        ]
+      },
+      "width": 3505,
+      "height": 4890,
+      "items": [
+        {
+          "id": "https://example.org/iiif/pu424/canvas/8r/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/pu424/canvas/8r/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://example.org/iiif/pu424/canvas/8r",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 3505,
+                "height": 4890,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "type": "ImageService3",
+                    "profile": "level1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://example.org/iiif/pu424/canvas/8v",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "fol. 8v"
+        ]
+      },
+      "width": 3505,
+      "height": 4890,
+      "items": [
+        {
+          "id": "https://example.org/iiif/pu424/canvas/8v/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/pu424/canvas/8v/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://example.org/iiif/pu424/canvas/8v",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 3505,
+                "height": 4890,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "type": "ImageService3",
+                    "profile": "level1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://example.org/iiif/pu424/canvas/9r",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "fol. 9r"
+        ]
+      },
+      "width": 3505,
+      "height": 4890,
+      "items": [
+        {
+          "id": "https://example.org/iiif/pu424/canvas/9r/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/pu424/canvas/9r/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://example.org/iiif/pu424/canvas/9r",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 3505,
+                "height": 4890,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "type": "ImageService3",
+                    "profile": "level1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://example.org/iiif/pu424/canvas/9v",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "fol. 9v"
+        ]
+      },
+      "width": 3505,
+      "height": 4890,
+      "items": [
+        {
+          "id": "https://example.org/iiif/pu424/canvas/9v/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/pu424/canvas/9v/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://example.org/iiif/pu424/canvas/9v",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 3505,
+                "height": 4890,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "type": "ImageService3",
+                    "profile": "level1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://example.org/iiif/pu424/canvas/10r",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "fol. 10r"
+        ]
+      },
+      "width": 3505,
+      "height": 4890,
+      "items": [
+        {
+          "id": "https://example.org/iiif/pu424/canvas/10r/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/pu424/canvas/10r/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://example.org/iiif/pu424/canvas/10r",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 3505,
+                "height": 4890,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "type": "ImageService3",
+                    "profile": "level1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://example.org/iiif/pu424/canvas/10v",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "fol. 10v"
+        ]
+      },
+      "width": 3505,
+      "height": 4890,
+      "items": [
+        {
+          "id": "https://example.org/iiif/pu424/canvas/10v/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/pu424/canvas/10v/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://example.org/iiif/pu424/canvas/10v",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 3505,
+                "height": 4890,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "type": "ImageService3",
+                    "profile": "level1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://example.org/iiif/pu424/canvas/11r",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "fol. 11r"
+        ]
+      },
+      "width": 3505,
+      "height": 4890,
+      "items": [
+        {
+          "id": "https://example.org/iiif/pu424/canvas/11r/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/pu424/canvas/11r/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://example.org/iiif/pu424/canvas/11r",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 3505,
+                "height": 4890,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "type": "ImageService3",
+                    "profile": "level1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://example.org/iiif/pu424/canvas/11v",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "fol. 11v"
+        ]
+      },
+      "width": 3505,
+      "height": 4890,
+      "items": [
+        {
+          "id": "https://example.org/iiif/pu424/canvas/11v/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/pu424/canvas/11v/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://example.org/iiif/pu424/canvas/11v",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 3505,
+                "height": 4890,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "type": "ImageService3",
+                    "profile": "level1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://example.org/iiif/pu424/canvas/12r",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "fol. 12r"
+        ]
+      },
+      "width": 3505,
+      "height": 4890,
+      "items": [
+        {
+          "id": "https://example.org/iiif/pu424/canvas/12r/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/pu424/canvas/12r/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://example.org/iiif/pu424/canvas/12r",
+              "body": {
+                "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 3505,
+                "height": 4890,
+                "service": [
+                  {
+                    "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+                    "type": "ImageService3",
+                    "profile": "level1"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "https://example.org/iiif/pu424/canvas/12v",
+      "type": "Canvas",
+      "label": {
+        "none": [
+          "fol. 12v"
+        ]
+      },
+      "width": 3505,
+      "height": 4890,
+      "items": [
+        {
+          "id": "https://example.org/iiif/pu424/canvas/12v/page",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://example.org/iiif/pu424/canvas/12v/image",
+              "type": "Annotation",
+              "motivation": "painting",
+              "target": "https://example.org/iiif/pu424/canvas/12v",
               "body": {
                 "id": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/max/0/default.jpg",
                 "type": "Image",

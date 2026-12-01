@@ -17,7 +17,7 @@ UI language: **English**.
   No SaxonJS/XSLT. TEI → JSON in `public/data`, then Nuxt renders from that JSON.
 - **Nuxt 4 / Vue 3.** Icons: **Lucide** (`lucide-vue-next`, slim strokes: `.lucide { stroke-width: 1.5 }`; no other icon sets, no inline SVG icons). Search: plain substring scan in `shared/search.ts` (no search library; see Search). Map: **MapLibre** (planned). Person network: **sigma.js 4** (+ graphology, layout with **d3-force**), loaded client-only.
 - During prerendering, data is read through `server/api/data/[...path]` (Nitro server assets);
-  in the browser, pages use the prerendered payloads. Only the search data (`search.json`) and the person network for the graph (`network.json`) are fetched from `/data/`.
+  in the browser, pages use the prerendered payloads. Only the search data (`search.json`), the person network for the graph (`network.json`) and the page lists of whole manuscripts (`facsimiles/*.json`) are fetched from `/data/`.
 
 ## Coding Style
 
@@ -109,8 +109,14 @@ UI language: **English**.
 - The facsimile pane shows one page in **OpenSeadragon** (client-only, dynamic import, canvas drawer so external
   images need no CORS): wheel/pinch zooms at the pointer, drag pans; own Lucide controls top right (zoom out, slider,
   zoom in, percentage, fit page) instead of OpenSeadragon's image buttons. On touch devices `cooperativeGestures`
-  is on (one finger scrolls the page, two fingers zoom). A pager with page tiles at the bottom
-  (arrow keys when focused) switches pages and follows the transcript scroll.
+  is on (one finger scrolls the page, two fingers zoom). A page shown whole stays whole when the pane resizes.
+- Pages: the charter's own, or, when they come from a IIIF manifest, **every page of the manuscript**
+  (`public/data/facsimiles/<key>.json`, written by the build with the charters on each page, fetched in the browser
+  like `network.json`; `charter.facsimile` is the key). The pager at the bottom shows page previews (manifest
+  thumbnail, else a small IIIF rendition; the charter's own pages have an accent dot; ←/→, Home/End when focused),
+  follows the transcript scroll, and for more than 5 pages adds first / previous / page input (folio such as `3r`, or
+  a page number) / next / last. `?page=` may name a page outside the charter: the charter header then says
+  "fol. X is not part of this charter", links the charters on that page and offers "Back to fol. …".
 - Choose-one controls (view switch, steps, sex filter) use `RadioGroup.vue` (segmented `view-switch` look,
   `role="radiogroup"`, arrow keys move the selection).
 - Colours are CSS custom properties on `:root`; reuse them. Dark theme: follows the system by default; the
