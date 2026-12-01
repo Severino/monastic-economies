@@ -4,10 +4,11 @@ DirectoryIndex index.html
 
 # Prerendered pages live in <route>/index.html. Anything that was not
 # prerendered (e.g. a new id) falls back to the client-side app.
+# Missing files below /data, /images and /_nuxt stay a plain 404.
 RewriteEngine On
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteCond %{REQUEST_URI} !^/(data|_nuxt)/
+RewriteCond %{REQUEST_URI} !^/(data|images|_nuxt)/
 RewriteRule ^ /200.html [L]
 
 ErrorDocument 404 /404.html
