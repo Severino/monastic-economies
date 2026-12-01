@@ -8,6 +8,8 @@ const emit = defineEmits<{ select: [label: string] }>()
 
 const imageBase = useRuntimeConfig().public.imageBase
 const broken = ref<Record<string, boolean>>({})
+// graphic/@url is a path below /images/ (set by the build) or a full URL
+const src = (image: string) => (/^([a-z][a-z0-9+.-]*:|\/)/i.test(image) ? image : imageBase + image)
 const page = computed(() => props.pages.find((p) => p.label === props.current) ?? props.pages[0])
 const index = computed(() => (page.value ? props.pages.indexOf(page.value) : -1))
 
@@ -33,7 +35,7 @@ watch(page, () => nextTick(checkImage))
                 v-show="!broken[page.id]"
                 ref="img"
                 :key="page.id"
-                :src="imageBase + page.image"
+                :src="src(page.image)"
                 :alt="`Facsimile, fol. ${page.label}`"
                 @error="broken[page.id] = true"
             />

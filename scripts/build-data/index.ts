@@ -3,6 +3,7 @@
  *
  *   <data>/xml/<collection>/*.xml   charters (collection = folder name, e.g. "fulda")
  *   <data>/indices/*.xml            central index files (persons, places, orgs, relations)
+ *   <data>/images/[<collection>/]*  facsimile images named in graphic/@url, copied to public/images
  *
  * <data> is ./data (git-ignored working data) or the folder given with --data,
  * e.g. --data fixtures for the committed sample data.
@@ -11,7 +12,16 @@
  * Data problems are collected in ./build-report.json (not deployed); the build only
  * fails on XML that cannot be parsed.
  */
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from "node:fs"
+import {
+    copyFileSync,
+    existsSync,
+    mkdirSync,
+    readFileSync,
+    readdirSync,
+    rmSync,
+    statSync,
+    writeFileSync,
+} from "node:fs"
 import { basename, dirname, join, relative, resolve } from "node:path"
 import type {
     Book,
@@ -31,7 +41,9 @@ import { ROOT, dataDir } from "../data-dir"
 const DATA = dataDir()
 const XML_DIR = join(DATA, "xml")
 const INDEX_DIR = join(DATA, "indices")
+const IMAGE_DIR = join(DATA, "images")
 const OUT = join(ROOT, "public", "data")
+const IMAGE_OUT = join(ROOT, "public", "images")
 
 console.log(`data: ${relative(ROOT, DATA) || DATA}`)
 const issues: BuildIssue[] = []
@@ -284,7 +296,30 @@ function personNetwork(): PersonNetwork {
     return { edges: [...cooc.values()].map((e) => [e.source, e.target, e.charters.length]), relations }
 }
 
-// ---- 5. write -------------------------------------------------------------------
+// ---- 5. facsimile images ---------------------------------------------------------
+// graphic/@url is a file name ("2v.jpg"). It is looked up in <data>/images/<collection>/
+// first (page names repeat across collections), then in <data>/images/. Found files are
+// copied to public/images/ and page.image becomes the path below /images/.
+// Full URLs (http…, IIIF) are left as they are.
+const images = new Map<string, string>() // public path -> source file
+for (const c of charters) {
+    for (const p of c.pages) {
+        if (!p.image || /^[a-z][a-z0-9+.-]*:/i.test(p.image) || p.image.startsWith("/")) continue
+        const found = [join(c.collection, p.image), p.image].find((r) => existsSync(join(IMAGE_DIR, r)))
+        if (!found) {
+            issues.push({
+                level: "warning",
+                file: c.file,
+                message: `image "${p.image}" (page ${p.label}) not found in ${rel(IMAGE_DIR)}/${c.collection}/ or ${rel(IMAGE_DIR)}/`,
+            })
+            continue
+        }
+        p.image = found.split("\\").join("/")
+        images.set(p.image, join(IMAGE_DIR, found))
+    }
+}
+
+// ---- 6. write -------------------------------------------------------------------
 rmSync(OUT, { recursive: true, force: true })
 mkdirSync(join(OUT, "charters"), { recursive: true })
 const write = (name: string, data: unknown) => writeFileSync(join(OUT, name), JSON.stringify(data))
@@ -300,6 +335,29 @@ write("books.json", [...books.values()])
 write("places.geojson", geojson)
 // title, reading text and entity names per charter, for the catalog search (loaded lazily)
 write("search.json", search)
+
+// images: copy only what changed (they can be large), drop what is no longer used
+const fresh = (src: string, dest: string) => {
+    if (!existsSync(dest)) return false
+    const a = statSync(src)
+    const b = statSync(dest)
+    return a.size === b.size && a.mtimeMs <= b.mtimeMs
+}
+for (const [path, src] of images) {
+    const dest = join(IMAGE_OUT, path)
+    if (fresh(src, dest)) continue
+    mkdirSync(dirname(dest), { recursive: true })
+    copyFileSync(src, dest)
+}
+const prune = (dir: string) => {
+    if (!existsSync(dir)) return
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+        const full = join(dir, e.name)
+        if (e.isDirectory()) prune(full)
+        else if (!images.has(relative(IMAGE_OUT, full).split("\\").join("/"))) rmSync(full)
+    }
+}
+prune(IMAGE_OUT)
 // kept outside public/ so it is not deployed with the site
 const REPORT = join(ROOT, "build-report.json")
 writeFileSync(REPORT, JSON.stringify(issues, null, 2))
@@ -309,7 +367,7 @@ const warnings = issues.filter((i) => i.level === "warning")
 console.log(
     `index files: ${[...indexFiles].map(rel).join(", ") || "none"}\n` +
         `charters: ${charters.length}, persons: ${idx.persons.size}, places: ${idx.places.size}, orgs: ${idx.orgs.size}, ` +
-        `relations: ${idx.relations.length}\n` +
+        `relations: ${idx.relations.length}, images: ${images.size} -> public/images\n` +
         `issues: ${errors.length} error(s), ${warnings.length} warning(s) -> ${REPORT}`,
 )
 for (const i of errors) console.log(`  [error] ${i.file}: ${i.message}`)

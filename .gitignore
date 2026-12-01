@@ -4,6 +4,7 @@ node_modules
 .data
 dist
 public/data
+public/images
 .env
 
 # working data (real XML); the committed sample data lives in /fixtures
