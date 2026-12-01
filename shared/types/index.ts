@@ -22,7 +22,9 @@ export type TeiNode =
 export interface PageRef {
     id: string // surface xml:id, e.g. "f-2v"
     label: string // "2v"
-    image: string // graphic/@url
+    /** plain image: path below /images/ (set by the build) or a full URL; "" if none */
+    image: string
+    /** IIIF Image API service: URL of its info.json */
     iiif?: string
 }
 

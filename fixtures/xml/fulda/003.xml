@@ -68,6 +68,7 @@
 		<!-- comment removed -->
 		<surface xml:id="f-3r">
 			<graphic url="3r.jpg"/>
+			<graphic url="https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/info.json"/>
 		</surface>
 	</facsimile>
 

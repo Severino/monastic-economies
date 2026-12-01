@@ -42,6 +42,9 @@ UI language: **English**.
 - Facsimile images live in `<data>/images/<collection>/` (or `<data>/images/` when names are unique), named as in
   `graphic/@url`. The build copies the used ones to `public/images/` (git-ignored) and reports missing ones;
   full URLs in `@url` are used as they are. `fixtures/images/` holds placeholder images only.
+- IIIF: a `<graphic>` whose `@url` ends in `info.json` (or with `@mimeType="application/ld+json"`, then `/info.json` is
+  appended) is a IIIF Image API service (`page.iiif`). A surface may hold both a IIIF graphic and a plain one; the viewer
+  prefers IIIF and falls back to the plain image. `fixtures/xml/fulda/003.xml` uses the public iiif.io reference image.
 - When real data shows a structure the fixtures don't cover, add a pseudonymized example to `fixtures/`.
   The pseudonymize tool keeps structure, IDs and enumerated attributes and replaces all words.
 
@@ -95,7 +98,10 @@ UI language: **English**.
 - Legend toggles highlighting per category; "Line breaks", "Glossary" and "Source" are toggle buttons
   (coloured when on, grey when off). Glossary and Source (all `sourceDesc` fields: summary, charter, manuscript,
   physical description) are side panels that slide in over the facsimile; only one is open at a time.
-- The facsimile pane shows one page, filling the pane; a pager with page tiles at the bottom
+- The facsimile pane shows one page in **OpenSeadragon** (client-only, dynamic import, canvas drawer so external
+  images need no CORS): wheel/pinch zooms at the pointer, drag pans; own Lucide controls top right (zoom out, slider,
+  zoom in, percentage, fit page) instead of OpenSeadragon's image buttons. On touch devices `cooperativeGestures`
+  is on (one finger scrolls the page, two fingers zoom). A pager with page tiles at the bottom
   (arrow keys when focused) switches pages and follows the transcript scroll.
 - Choose-one controls (view switch, steps, sex filter) use `RadioGroup.vue` (segmented `view-switch` look,
   `role="radiogroup"`, arrow keys move the selection).

@@ -24,6 +24,7 @@
     "lucide-vue-next": "1.0.0",
     "maplibre-gl": "^5.24.1",
     "nuxt": "^4.6.4",
+    "openseadragon": "^6.1.1",
     "sigma": "^4.0.6"
   },
   "devDependencies": {

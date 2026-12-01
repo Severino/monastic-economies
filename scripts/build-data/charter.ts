@@ -45,9 +45,21 @@ export function parseCharter(tei: El, ctx: CharterContext): Charter {
     const physDesc = child(msDesc, "physDesc")
 
     // --- facsimile -----------------------------------------------------------
+    // A surface may hold several <graphic>s: a plain image (file name or URL) and/or a
+    // IIIF Image API service, recognised by a url ending in "info.json" or by
+    // @mimeType="application/ld+json". The viewer prefers IIIF and falls back to the image.
     const pages: PageRef[] = children(child(tei, "facsimile"), "surface").map((s) => {
         const id = xmlId(s) ?? ""
-        return { id, label: id.replace(/^f-/, ""), image: attr(child(s, "graphic"), "url") ?? "" }
+        const page: PageRef = { id, label: id.replace(/^f-/, ""), image: "" }
+        for (const g of children(s, "graphic")) {
+            const url = attr(g, "url")?.trim()
+            if (!url) continue
+            const iiif = /\/info\.json$/i.test(url) || /ld\+json/i.test(attr(g, "mimeType") ?? "")
+            if (iiif && !page.iiif) page.iiif = /\/info\.json$/i.test(url) ? url : url.replace(/\/?$/, "/info.json")
+            else if (!iiif && !page.image) page.image = url
+        }
+        if (!page.image && !page.iiif) ctx.issue("warning", `<surface xml:id="${id}"> has no <graphic url>`)
+        return page
     })
     const pageIds = new Set(pages.map((p) => p.id))
 
