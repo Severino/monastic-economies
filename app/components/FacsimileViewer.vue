@@ -170,6 +170,8 @@ onMounted(async () => {
         gestureSettingsMouse: { clickToZoom: false },
         // on phones one finger scrolls the page, two fingers pan and zoom
         cooperativeGestures: matchMedia("(pointer: coarse)").matches,
+        springStiffness: 20,
+        animationTime: 1
     })
     v.addHandler("open", () => {
         if (page.value) broken.value[page.value.id] = false
