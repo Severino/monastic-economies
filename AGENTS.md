@@ -45,12 +45,14 @@ UI language: **English**.
 - IIIF: a `<graphic>` whose `@url` ends in `info.json` (or with `@mimeType="application/ld+json"`, then `/info.json` is
   appended) is a IIIF Image API service (`page.iiif`). A surface may hold both a IIIF graphic and a plain one; the viewer
   prefers IIIF and falls back to the plain image. `fixtures/xml/fulda/003.xml` uses the public iiif.io reference image.
-- IIIF manifests (Presentation API v2/v3): `facsimile/@sameAs` names the manifest (URL, or a path relative to the
-  charter file). The build (`scripts/build-data/iiif.ts`) gives each surface without its own IIIF graphic the image
-  service of its canvas: `surface/@sameAs` = canvas id, else the canvas whose label matches the page label
-  (`fol. 3r` = `3r`). Manifest URLs are fetched on every build and cached in `<data>/iiif-cache/`; when the fetch
-  fails the cached copy is used (warning). Unknown canvases are warnings. Example: `fixtures/xml/fulda/002.xml`
-  with `fixtures/iiif/pu424-manifest.json`.
+- IIIF manifests (Presentation API v2/v3, URL or a path relative to the charter file), two forms:
+  `facsimile/@sameAs` = manifest with `surface/@sameAs` = canvas id (optional); or, without a manifest on `facsimile`,
+  `surface/@sameAs` = manifest. Such a surface without `xml:id` stands for every page break of the charter: one page
+  per `pb/@n` (id `f-<n>`). The build (`scripts/build-data/iiif.ts`) gives each page without its own IIIF graphic the
+  image service of its canvas: by canvas id, else the canvas whose label matches the page label
+  (`fol. 3r`, `[3r]` = `3r`). Manifest URLs are fetched on every build and cached in `<data>/iiif-cache/`; when the fetch
+  fails the cached copy is used (warning). Unknown canvases are warnings. Examples: `fixtures/xml/fulda/002.xml`
+  (first form) and `001.xml` (second form), both with `fixtures/iiif/pu424-manifest.json`.
 - When real data shows a structure the fixtures don't cover, add a pseudonymized example to `fixtures/`.
   The pseudonymize tool keeps structure, IDs and enumerated attributes and replaces all words.
 

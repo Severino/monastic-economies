@@ -58,12 +58,12 @@ export function canvases(manifest: Json): Canvas[] {
     }))
 }
 
-/** "fol. 3r", "f. 3 r", "3r" -> "3r" */
+/** "fol. 3r", "f. 3 r", "[3r]", "3r" -> "3r" */
 export const normLabel = (s: string) =>
     s
         .toLowerCase()
         .replace(/^\s*(fol(io)?|f)\.?\s*/, "")
-        .replace(/[\s.]/g, "")
+        .replace(/[\s.[\]()]/g, "")
 
 /**
  * Loads a manifest: a local file, or a URL fetched on every build and cached in

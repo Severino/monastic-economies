@@ -417,7 +417,7 @@ const warnings = issues.filter((i) => i.level === "warning")
 console.log(
     `index files: ${[...indexFiles].map(rel).join(", ") || "none"}\n` +
         `charters: ${charters.length}, persons: ${idx.persons.size}, places: ${idx.places.size}, orgs: ${idx.orgs.size}, ` +
-        `relations: ${idx.relations.length}, images: ${images.size} -> public/images\n` +
+        `relations: ${idx.relations.length}, images: ${images.size} -> public/images, IIIF manifests: ${manifests.size}\n` +
         `issues: ${errors.length} error(s), ${warnings.length} warning(s) -> ${REPORT}`,
 )
 for (const i of errors) console.log(`  [error] ${i.file}: ${i.message}`)
