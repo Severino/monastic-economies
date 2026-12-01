@@ -62,12 +62,14 @@ export function parseCharter(tei: El, ctx: CharterContext): Charter {
     for (const s of children(facsimile, "surface")) {
         const id = xmlId(s) ?? ""
         const sameAs = attr(s, "sameAs")?.trim() || undefined
-        if (!manifest && sameAs && !id) {
+        // a surface without xml:id naming a manifest (or under a facsimile that names one) stands
+        // for every page break of the charter
+        if (!id && (manifest || sameAs)) {
+            const m = manifest ?? sameAs!
             if (!breaks.some(Boolean))
-                ctx.issue("warning", `<surface sameAs="${sameAs}"> has no xml:id and the text has no <pb n>`)
+                ctx.issue("warning", `<surface> without xml:id for manifest ${m}, but the text has no <pb n>`)
             for (const n of new Set(breaks.filter(Boolean)))
-                if (!pages.some((p) => p.label === n))
-                    pages.push({ id: `f-${n}`, label: n, image: "", manifest: sameAs })
+                if (!pages.some((p) => p.label === n)) pages.push({ id: `f-${n}`, label: n, image: "", manifest: m })
             continue
         }
         const page: PageRef = { id, label: id.replace(/^f-/, ""), image: "" }
@@ -86,6 +88,9 @@ export function parseCharter(tei: El, ctx: CharterContext): Charter {
             ctx.issue("warning", `<surface xml:id="${id}"> has no <graphic url>`)
         pages.push(page)
     }
+    // <facsimile sameAs="manifest"/> with no surfaces at all: one page per page break
+    if (manifest && !pages.length)
+        for (const n of new Set(breaks.filter(Boolean))) pages.push({ id: `f-${n}`, label: n, image: "", manifest })
     const pageIds = new Set(pages.map((p) => p.id))
 
     // --- body ----------------------------------------------------------------

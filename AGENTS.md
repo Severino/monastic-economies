@@ -47,8 +47,8 @@ UI language: **English**.
   prefers IIIF and falls back to the plain image. `fixtures/xml/fulda/003.xml` uses the public iiif.io reference image.
 - IIIF manifests (Presentation API v2/v3, URL or a path relative to the charter file), two forms:
   `facsimile/@sameAs` = manifest with `surface/@sameAs` = canvas id (optional); or, without a manifest on `facsimile`,
-  `surface/@sameAs` = manifest. Such a surface without `xml:id` stands for every page break of the charter: one page
-  per `pb/@n` (id `f-<n>`). The build (`scripts/build-data/iiif.ts`) gives each page without its own IIIF graphic the
+  `surface/@sameAs` = manifest. A surface without `xml:id` (or no surface at all under a `facsimile` with a manifest)
+  stands for every page break of the charter: one page per `pb/@n` (id `f-<n>`). The build (`scripts/build-data/iiif.ts`) gives each page without its own IIIF graphic the
   image service of its canvas: by canvas id, else the canvas whose label matches the page label
   (`fol. 3r`, `[3r]` = `3r`). Manifest URLs are fetched on every build and cached in `<data>/iiif-cache/`; when the fetch
   fails the cached copy is used (warning). Unknown canvases are warnings. Examples: `fixtures/xml/fulda/002.xml`
