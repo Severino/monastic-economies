@@ -89,13 +89,25 @@
                     :key="s.label"
                     type="button"
                     class="pager-page"
-                    :class="{ active: shownIdx.includes(i), own: s.own, thumb: !!s.thumb }"
+                    :class="{
+                        active: shownIdx.includes(i),
+                        own: s.own,
+                        thumb: !!s.thumb && !thumbBroken[s.thumb],
+                        'thumb-missing': !!s.thumb && thumbBroken[s.thumb],
+                    }"
                     :aria-current="shownIdx.includes(i) ? 'page' : undefined"
                     :title="sheetTitle(s)"
                     tabindex="-1"
                     @click="goTo(i)"
                 >
-                    <img v-if="s.thumb" :src="s.thumb" alt="" loading="lazy" decoding="async" />
+                    <img
+                        v-if="s.thumb && !thumbBroken[s.thumb]"
+                        :src="s.thumb"
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        @error="thumbBroken[s.thumb] = true"
+                    />
                     <span>{{ s.label }}</span>
                 </button>
             </div>
@@ -340,6 +352,15 @@ function jump(e: Event) {
 
 // keep the current page tile in view (without scrolling the page itself)
 const strip = ref<HTMLElement>()
+
+// previews that could not be loaded show the striped "not available" pattern instead of a broken image;
+// an image that failed before hydration never fires @error, so look at the loaded ones as well
+const thumbBroken = ref<Record<string, boolean>>({})
+function checkThumbs() {
+    for (const img of strip.value?.querySelectorAll("img") ?? []) {
+        if (img.complete && img.naturalWidth === 0) thumbBroken.value[img.getAttribute("src")!] = true
+    }
+}
 function centreTile(smooth = true) {
     const el = strip.value?.children[index.value] as HTMLElement | undefined
     if (!strip.value || !el) return
@@ -492,7 +513,10 @@ onMounted(async () => {
     }
     double.value = stored === "1"
     openPage()
-    nextTick(() => centreTile(false))
+    nextTick(() => {
+        centreTile(false)
+        checkThumbs()
+    })
     if (props.facsimile) {
         try {
             manuscript.value = await $fetch<Facsimile>(`/data/facsimiles/${props.facsimile}.json`)

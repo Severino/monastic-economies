@@ -124,7 +124,7 @@ UI language: **English**.
 - Pages: the charter's own, or, when they come from a IIIF manifest, **every page of the manuscript**
   (`public/data/facsimiles/<key>.json`, written by the build with the charters on each page, fetched in the browser
   like `network.json`; `charter.facsimile` is the key). The pager at the bottom shows page previews (manifest
-  thumbnail, else a small IIIF rendition; the charter's own pages have an accent dot; ←/→, Home/End when focused),
+  thumbnail, else a small IIIF rendition; a preview that fails to load shows the `.img-missing` stripes; the charter's own pages have an accent dot; ←/→, Home/End when focused),
   follows the transcript scroll, and for more than 5 pages adds first / previous / page input (folio such as `3r`, or
   a page number) / next / last. `?page=` may name a page outside the charter: the charter header then says
   "fol. X is not part of this charter", links the charters on that page and offers "Back to fol. …".

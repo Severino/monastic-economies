@@ -432,6 +432,17 @@ h2 {
     border-radius: 2px;
 }
 
+/* preview that could not be loaded: same stripes as a missing facsimile */
+.pager-page.thumb-missing {
+    background: repeating-linear-gradient(45deg, var(--surface), var(--surface) 4px, var(--bg) 4px, var(--bg) 8px);
+    border-style: dashed;
+}
+
+.pager-page.thumb-missing span {
+    background: var(--surface);
+    border-radius: 2px;
+}
+
 /* pages of this charter (when the whole manuscript is shown) */
 .pager-page.own::before {
     content: "";
