@@ -225,6 +225,16 @@ UI language: **English**.
 
 - **Indentation: 4 spaces** (JSON, Markdown and YAML: 2).
 - **CSS: one declaration per line**, never several declarations on one line.
+- **Styles live with their component** in `<style scoped>` (after `<script>`). `app/assets/main.css` holds only
+  what many components share: tokens, element defaults, layout (`.container`, `.split`, `.pane`), text utilities
+  (`.muted`, `.small`, `.eyebrow`, `.sr-only`), buttons (`.btn`, `.icon-btn`, `.toggle-btn`, `.link-btn`) and
+  `.charter-list`/`.charter-card` (also built by the person page). Use `:deep()` for elements a child renders
+  (e.g. TEI output, a `RadioGroup`'s buttons). Not scoped, on purpose: `TeiNodes.css` (imported by `TeiNodes.ts`;
+  render-function output has no scope attribute and appears in several components) and the MapLibre controls in
+  `PlacesMap.vue`.
+- **Use the tokens** from `main.css` where they fit: spacing `--space-1…8` (0.25, 0.5, 0.75, 1, 1.25, 1.5, 2rem),
+  radii `--radius-xs/sm/md/lg/xl/pill`, borders `--border-line`/`--border-dashed` (`--border` is the colour),
+  shadows `--shadow-sm/md/lg`. Odd one-off values stay literal.
 - Formatting is enforced with Prettier (`.prettierrc.json`, `.editorconfig`):
   run `npm run format` before committing; `npm run format:check` must pass.
 - TypeScript everywhere; shared types live in `shared/types` and are used by both the build script and the app.

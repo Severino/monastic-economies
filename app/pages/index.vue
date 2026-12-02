@@ -33,3 +33,18 @@ const { data: places } = await usePlaces()
         </nav>
     </div>
 </template>
+
+<style scoped>
+.home .lead {
+    font-family: var(--font-text);
+    font-size: 1.15rem;
+    max-width: 40rem;
+}
+
+.entry-points {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+}
+</style>

@@ -50,3 +50,39 @@ const mark = (s: string): TextPart[] => markParts(s, props.highlight ?? [])
         </li>
     </ul>
 </template>
+
+<style scoped>
+.charter-card .title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.6rem;
+}
+
+.charter-card .snippet {
+    font-family: var(--font-text);
+    color: var(--muted);
+    word-break: break-word;
+}
+
+.charter-card .match-count {
+    margin-left: 0.4rem;
+    font-family: var(--font-ui);
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+
+.charter-card mark {
+    background: var(--hl);
+    color: inherit;
+    border-radius: var(--radius-xs);
+}
+
+/* action types: subdued, plain uppercase text */
+.action-types {
+    font: 600 0.75rem var(--font-ui);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--muted) 60%, transparent);
+}
+</style>

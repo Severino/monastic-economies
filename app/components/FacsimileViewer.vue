@@ -541,3 +541,266 @@ onBeforeUnmount(() => {
     viewer.value?.destroy()
 })
 </script>
+
+<style scoped>
+.facsimile-viewer {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+/* OpenSeadragon viewer with zoom controls (top right) */
+.facsimile-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    padding: var(--space-4);
+}
+
+.facsimile-stage .img-missing {
+    flex: 1;
+}
+
+.facsimile-stage .osd {
+    flex: 1;
+    min-width: 0;
+}
+
+.zoom-controls {
+    position: absolute;
+    top: var(--space-6);
+    right: var(--space-6);
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1);
+    font: 0.75rem var(--font-ui);
+    color: var(--muted);
+    background: var(--surface);
+    border: var(--border-line);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-sm);
+}
+
+.zoom-controls button,
+.pager-controls button {
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    padding: 0;
+    color: var(--muted);
+    background: none;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.zoom-controls button:hover:not(:disabled),
+.pager-controls button:hover:not(:disabled) {
+    color: var(--text);
+    background: var(--bg);
+}
+
+.zoom-controls button:disabled,
+.pager-controls button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.zoom-controls .lucide,
+.pager-controls .lucide {
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+.zoom-controls input {
+    width: 7rem;
+    accent-color: var(--accent);
+}
+
+.zoom-controls output {
+    min-width: 3rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 600px) {
+    .zoom-controls input {
+        width: 4.5rem;
+    }
+}
+
+.img-missing {
+    display: grid;
+    place-content: center;
+    text-align: center;
+    gap: 0.3rem;
+    background: repeating-linear-gradient(45deg, var(--surface), var(--surface) 10px, var(--bg) 10px, var(--bg) 20px);
+    border: var(--border-dashed);
+    color: var(--muted);
+}
+
+.img-missing span {
+    font-family: var(--font-text);
+    font-size: 1.4rem;
+    color: var(--text);
+}
+
+.pager {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: 0.6rem var(--space-4) 0.8rem;
+    border-top: var(--border-line);
+    background: var(--surface);
+}
+
+/* page previews, scrolled so the current page stays in view */
+.pager-strip {
+    display: flex;
+    justify-content: safe center;
+    gap: 0.4rem;
+    overflow-x: auto;
+    padding: 2px;
+    scrollbar-width: thin;
+}
+
+.pager-strip:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
+.pager-page {
+    position: relative;
+    flex: none;
+    width: 2.6rem;
+    height: 3.5rem;
+    display: grid;
+    place-items: end center;
+    padding: 0 0 0.2rem;
+    overflow: hidden;
+    font: 0.72rem var(--font-ui);
+    color: var(--muted);
+    background: var(--bg);
+    border: var(--border-line);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+
+.pager-page img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.pager-page span {
+    position: relative;
+    padding: 0 var(--space-1);
+    line-height: 1.35;
+}
+
+.pager-page.thumb span {
+    background: var(--surface);
+    border-radius: var(--radius-xs);
+}
+
+/* preview that could not be loaded: same stripes as a missing facsimile */
+.pager-page.thumb-missing {
+    background: repeating-linear-gradient(45deg, var(--surface), var(--surface) 4px, var(--bg) 4px, var(--bg) 8px);
+    border-style: dashed;
+}
+
+.pager-page.thumb-missing span {
+    background: var(--surface);
+    border-radius: var(--radius-xs);
+}
+
+/* pages of this charter (when the whole manuscript is shown) */
+.pager-page.own::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 3px;
+    right: 3px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 1.5px var(--surface);
+}
+
+.pager-page:hover {
+    border-color: var(--muted);
+}
+
+.pager-page.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+    font-weight: var(--font-weight-bold);
+}
+
+/* first / previous / page input / next / last */
+.pager-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-1);
+    font: 0.75rem var(--font-ui);
+    color: var(--muted);
+}
+
+.pager-jump {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 var(--space-1);
+}
+
+.pager-jump input {
+    width: 4.5rem;
+    padding: 0.2rem var(--space-2);
+    font: inherit;
+    text-align: center;
+    color: var(--text);
+    background: var(--bg);
+    border: var(--border-line);
+    border-radius: var(--radius-pill);
+}
+
+.pager-jump input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.pager-jump input.invalid {
+    border-color: var(--red);
+}
+
+.pager-jump .muted {
+    min-width: 3.5rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* facsimile viewer: double pages and full screen toggles next to the zoom controls */
+.zoom-sep {
+    width: 1px;
+    height: 1.2rem;
+    margin: 0 0.15rem;
+    background: var(--border);
+}
+
+.zoom-controls button.on {
+    color: var(--accent);
+}
+
+.facsimile-viewer.fullscreen {
+    background: var(--bg);
+}
+</style>

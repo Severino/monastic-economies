@@ -45,3 +45,34 @@ function move(from: number, by: number) {
         </button>
     </div>
 </template>
+
+<style scoped>
+/* person page: Charters | Graph */
+.view-switch {
+    display: inline-flex;
+    border: var(--border-line);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.view-switch button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.8rem;
+    border: 0;
+    background: var(--surface);
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
+}
+
+.view-switch button + button {
+    border-left: var(--border-line);
+}
+
+.view-switch button.active {
+    background: var(--action-bg);
+    color: var(--text);
+}
+</style>

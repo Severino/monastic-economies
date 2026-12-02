@@ -418,3 +418,204 @@ const sexIcon = (s?: string) => {
         </section>
     </article>
 </template>
+
+<style scoped>
+.person-views {
+    margin: var(--space-6) 0 var(--space-4);
+}
+
+.preview .open {
+    float: right;
+}
+
+.sex {
+    margin-right: 0.3em;
+    color: var(--muted);
+}
+
+.neighbor-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.neighbor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.6rem;
+    padding: 0.35rem var(--space-2);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    text-decoration: none;
+}
+
+.neighbor-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+}
+
+/* hovered or selected in the list or the diagram: subtle border around the whole row */
+.neighbor-row:hover,
+.neighbor-row.hovered,
+.neighbor-row.active {
+    border-color: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+
+.neighbor-row.active {
+    background: var(--action-bg);
+}
+
+.neighbor-row .neighbor {
+    flex: 1;
+    min-width: 0;
+}
+
+.neighbor-row.off .neighbor {
+    opacity: 0.45;
+}
+
+.neighbor-row .eye {
+    display: grid;
+    place-items: center;
+    padding: 0.3rem;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.neighbor-row .eye:hover {
+    color: var(--text);
+}
+
+.neighbor .name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 600;
+    color: var(--person);
+}
+
+/* dot in the colour of the person's circle in the graph */
+.neighbor .name::before {
+    content: "";
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--sex-unknown);
+}
+
+.neighbor .name.male::before {
+    background: var(--male);
+}
+
+.neighbor .name.female::before {
+    background: var(--female);
+}
+
+.neighbor-heading {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin: var(--space-4) 0 var(--space-1);
+    padding: 0 var(--space-2);
+    font-family: var(--font-ui);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.neighbor-heading .count {
+    font-weight: 400;
+}
+
+.neighbor-heading .link-btn {
+    margin-left: auto;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+}
+
+.neighbor .relations,
+.graph-legend .accent {
+    color: var(--relation);
+    font-size: 0.85em;
+}
+
+.neighbor .muted {
+    margin-left: auto;
+}
+
+.graph-pane {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    background: var(--surface);
+}
+
+.graph-empty {
+    margin: 0;
+    padding: var(--space-4) var(--space-5);
+    flex: 1;
+}
+
+.graph-legend {
+    margin: 0;
+    padding: var(--space-2) var(--space-5);
+    border-top: var(--border-line);
+}
+
+.graph-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    padding: var(--space-2) var(--space-5);
+    border-bottom: var(--border-line);
+}
+
+.graph-toolbar .depth-switch :deep(button) {
+    padding: 0.2rem 0.65rem;
+}
+
+.graph-toolbar .toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-left: auto;
+    background: none;
+    font: inherit;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.graph-toolbar .toggle-btn + .toggle-btn {
+    margin-left: 0;
+}
+
+/* "3 persons hidden": information, not a switch */
+.graph-toolbar .toggle-btn.hidden-info {
+    border-color: var(--border);
+    color: var(--muted);
+}
+
+/* person graph: sex filter (toolbar, radio group) */
+.graph-toolbar .sex-filter {
+    margin: 0 0 0 auto;
+}
+
+.graph-toolbar .hidden-info + .sex-filter {
+    margin-left: 0;
+}
+
+.graph-toolbar .sex-filter :deep(button) {
+    padding: 0.3rem 0.55rem;
+}
+</style>

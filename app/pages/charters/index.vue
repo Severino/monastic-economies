@@ -123,3 +123,30 @@ const active = computed(() => ["q", "person", "place", "action"].some((k) => q(k
         <CharterList :entries="results" :highlight="highlight" :snippets="snippets" />
     </div>
 </template>
+
+<style scoped>
+.page-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+}
+
+.filters {
+    display: grid;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+}
+
+.filter-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+}
+
+@media (max-width: 600px) {
+    .filter-row {
+        grid-template-columns: 1fr;
+    }
+}
+</style>

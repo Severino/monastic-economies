@@ -23,15 +23,15 @@ const props = defineProps<{
 
 <style lang="css" scoped>
 footer {
-    padding: 0.5rem 1.2rem;
+    padding: var(--space-2) 1.2rem;
 }
 
 .navigation-button {
     display: flex;
     flex-direction: column;
     gap: 0.3rem;
-    border: 1px solid var(--border);
-    border-radius: 10px;
+    border: var(--border-line);
+    border-radius: var(--radius-xl);
     background: var(--surface);
     text-decoration: none;
     color: var(--text);
@@ -55,8 +55,8 @@ footer {
     position: relative;
     background-color: var(--muted);
     aspect-ratio: 1/1;
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
+    border-top-left-radius: var(--radius-xl);
+    border-top-right-radius: var(--radius-xl);
     overflow: hidden;
 }
 

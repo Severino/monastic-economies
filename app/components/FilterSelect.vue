@@ -156,3 +156,138 @@ onBeforeUnmount(() => {
         </div>
     </div>
 </template>
+
+<style scoped>
+.filter-select {
+    position: relative;
+    min-width: 0;
+}
+
+.fs-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    width: 100%;
+    padding: 0.45rem 0.6rem;
+    border: var(--border-line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--muted);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.filter-select.set .fs-button {
+    border-color: var(--accent);
+    color: var(--text);
+}
+
+.filter-select.set .fs-value {
+    padding-right: 1.6rem;
+}
+
+.fs-clear {
+    position: absolute;
+    top: 50%;
+    right: 1.9rem;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.fs-clear:hover {
+    background: var(--action-bg);
+    color: var(--text);
+}
+
+.fs-button:hover,
+.filter-select.open .fs-button {
+    border-color: var(--accent);
+}
+
+.fs-value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fs-chevron {
+    flex: none;
+    color: var(--muted);
+    transition: transform 0.15s ease;
+}
+
+.filter-select.open .fs-chevron {
+    transform: rotate(180deg);
+}
+
+.fs-popover {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    min-width: 14rem;
+    padding: 0.4rem;
+    border: var(--border-line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+}
+
+.fs-input {
+    width: 100%;
+}
+
+.fs-list {
+    max-height: 16rem;
+    overflow-y: auto;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fs-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem var(--space-2);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+
+.fs-list li.active {
+    background: var(--action-bg);
+}
+
+.fs-list li.all {
+    color: var(--muted);
+}
+
+.fs-list mark {
+    background: var(--hl);
+    color: inherit;
+    border-radius: var(--radius-xs);
+}
+
+.fs-check {
+    flex: none;
+    width: 14px;
+    color: var(--accent);
+}
+
+.fs-list .fs-empty {
+    color: var(--muted);
+    cursor: default;
+}
+</style>

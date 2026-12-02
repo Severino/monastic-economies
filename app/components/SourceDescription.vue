@@ -155,3 +155,61 @@ const hasPhys = computed(
         </section>
     </div>
 </template>
+
+<style scoped>
+/* source description panel (sourceDesc) */
+.source-desc :deep(p) {
+    margin: 0.3rem 0;
+}
+
+.source-desc dl {
+    display: grid;
+    grid-template-columns: 10.5rem 1fr;
+    gap: 0.4rem var(--space-5);
+    margin: 0.3rem 0;
+}
+
+.source-desc dl > div {
+    display: contents;
+}
+
+.source-desc dt {
+    color: var(--muted);
+}
+
+.source-desc dd {
+    margin: 0;
+}
+
+.source-desc :deep(.tei-ab),
+.source-desc :deep(.tei-p) {
+    display: block;
+}
+
+.source-desc :deep(.tei-list),
+.source-desc ul.plain {
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+}
+
+.source-desc :deep(.tei-item + .tei-item),
+.source-desc ul.plain li + li {
+    margin-top: 0.3rem;
+}
+
+.source-desc :deep(.tei-locus) {
+    color: var(--muted);
+}
+
+@media (max-width: 599px) {
+    .source-desc dl {
+        grid-template-columns: 1fr;
+        gap: 0.1rem;
+    }
+
+    .source-desc dd {
+        margin-bottom: var(--space-2);
+    }
+}
+</style>

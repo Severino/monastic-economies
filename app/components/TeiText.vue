@@ -37,3 +37,58 @@ provide(
         </ol>
     </div>
 </template>
+
+<style scoped>
+.tei-text {
+    font-family: var(--font-text);
+    font-size: 1.08rem;
+    line-height: 1.9;
+}
+
+.tei-running :deep(.tei-div),
+.tei-running :deep(.tei-ab) {
+    display: block !important;
+}
+
+/* room for the line numbers */
+.tei-text:not(.tei-running) {
+    padding-left: 2.6em;
+}
+
+.tei-text > :deep(.tei-pb:first-child) {
+    margin-top: 0;
+}
+
+/* legend toggles */
+.off-person :deep(.tei-person),
+.off-place :deep(.tei-place),
+.off-org :deep(.tei-org) {
+    color: inherit;
+    font-weight: inherit;
+}
+
+.off-action :deep(.tei-action:not(.is-hover):not(.is-current)) {
+    background: none;
+}
+
+.tei-notes {
+    margin-top: var(--space-8);
+    padding-top: var(--space-4);
+    border-top: var(--border-line);
+    font-size: 0.92rem;
+    line-height: 1.6;
+}
+
+.tei-notes li {
+    margin-bottom: var(--space-2);
+}
+
+.tei-notes li:target {
+    background: var(--hl);
+}
+
+.tei-notes .back {
+    text-decoration: none;
+    margin-left: 0.3em;
+}
+</style>

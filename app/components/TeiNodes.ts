@@ -9,6 +9,7 @@
 import { defineComponent, h, inject, type InjectionKey, type PropType, type VNodeChild } from "vue"
 import { NuxtLink } from "#components"
 import type { EntityKind, TeiNode } from "#shared/types"
+import "./TeiNodes.css"
 
 export interface TeiContext {
     kinds: Record<string, EntityKind>

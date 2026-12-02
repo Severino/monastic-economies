@@ -12,3 +12,24 @@ defineProps<{ placeholder?: string; label: string }>()
         <input v-model="model" type="search" :placeholder="placeholder" :aria-label="label" />
     </label>
 </template>
+
+<style scoped>
+.search-field {
+    position: relative;
+    display: block;
+}
+
+.search-field .search-icon {
+    position: absolute;
+    left: 0.65rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+}
+
+.search-field input[type="search"] {
+    width: 100%;
+    padding-left: 2.2rem;
+}
+</style>

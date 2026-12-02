@@ -81,8 +81,49 @@ function sexIcon(s?: string) {
     </div>
 </template>
 
-<style lang="css" scoped>
+<style scoped>
 a {
     text-decoration: none;
+}
+
+.letter-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.7rem;
+    margin: var(--space-2) 0 var(--space-4);
+    font-family: var(--font-ui);
+}
+
+.letter-group h2 {
+    margin: 1.2rem 0 0.4rem;
+    padding-bottom: 0.2rem;
+    border-bottom: var(--border-line);
+    font-size: 1.1rem;
+    scroll-margin-top: calc(var(--header-h) + 0.5rem);
+}
+
+.person-list {
+    columns: 16rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.person-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    padding: 0.15rem 0;
+    break-inside: avoid;
+}
+
+.sex-icon {
+    flex: none;
+    align-self: center;
+    color: var(--muted);
+}
+
+.sex-icon.unknown {
+    opacity: 0.4;
 }
 </style>
