@@ -14,10 +14,33 @@ export interface TeiContext {
     kinds: Record<string, EntityKind>
     notes: string[]
     lines: boolean
-    /** manuscript pages skipped before a page break, by its page label */
-    gaps?: Record<string, { from: string; to: string; count: number }>
+    /** manuscript pages without transcription before a page break, by its page label */
+    gaps?: Record<string, string[]>
 }
 export const TEI_CONTEXT: InjectionKey<TeiContext> = Symbol("tei")
+
+/**
+ * Placeholder line for manuscript pages without transcription (in the text flow, like a page
+ * break). data-page is the first page (a click shows it), data-pages all of them (scroll sync).
+ */
+export function gapLine(pages: string[]) {
+    const first = pages[0]!
+    const last = pages.at(-1)!
+    return h(
+        "span",
+        {
+            class: "tei-pb tei-gap",
+            "data-page": first,
+            "data-pages": pages.join(" "),
+            role: "button",
+            tabindex: 0,
+            title: `Show page ${first}`,
+        },
+        pages.length > 1
+            ? `fol. ${first}–${last}: no transcription (${pages.length} pages)`
+            : `fol. ${first}: no transcription`,
+    )
+}
 
 const ROUTES: Partial<Record<EntityKind, string>> = { person: "/persons/", place: "/places/" }
 
@@ -84,21 +107,7 @@ const TeiNodes = defineComponent({
                     // rendered as its own line (display: block); clicking selects the facsimile page.
                     // Pages of the manuscript skipped before it get a placeholder line (shows the first).
                     const gap = a.n ? ctx.gaps?.[a.n] : undefined
-                    const missing = gap
-                        ? h(
-                              "span",
-                              {
-                                  class: "tei-pb tei-gap",
-                                  "data-page": gap.from,
-                                  role: "button",
-                                  tabindex: 0,
-                                  title: `Show page ${gap.from}`,
-                              },
-                              gap.count > 1
-                                  ? `fol. ${gap.from}–${gap.to} missing (${gap.count} pages)`
-                                  : `fol. ${gap.from} missing`,
-                          )
-                        : null
+                    const missing = gap?.length ? gapLine(gap) : null
                     const pb = h(
                         "span",
                         {

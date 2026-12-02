@@ -36,11 +36,17 @@ let pickedAt = 0
 function selectPage(label: string) {
     pickedAt = performance.now()
     currentPage.value = label
-    const pb = transcript.value?.querySelector<HTMLElement>(`.tei-pb[data-page="${CSS.escape(label)}"]`)
+    // the page break, or the placeholder line of pages without transcription that holds it
+    const pane = transcript.value
+    const pb =
+        pane?.querySelector<HTMLElement>(`.tei-pb:not(.tei-gap)[data-page="${CSS.escape(label)}"]`) ??
+        [...(pane?.querySelectorAll<HTMLElement>(".tei-gap[data-pages]") ?? [])].find((el) =>
+            el.dataset.pages!.split(" ").includes(label),
+        )
     const first = charter.value?.pages[0]?.label === label
     if (pb && !first) pb.scrollIntoView({ block: "start" })
     else if (first) {
-        transcript.value?.scrollTo({ top: 0 })
+        pane?.scrollTo({ top: 0 })
         if (window.matchMedia("(max-width: 899px)").matches) window.scrollTo({ top: 0 })
     }
 }
@@ -52,16 +58,19 @@ function syncPage() {
         if (performance.now() - pickedAt < 800) return
         const pane = transcript.value
         const pages = charter.value?.pages ?? []
-        if (!pane || pages.length < 2) return
+        if (!pane || !pages.length) return
         const known = new Set(pages.map((p) => p.label))
         const headBottom = head.value?.getBoundingClientRect().bottom ?? 0
         const line = headBottom + (window.innerHeight - headBottom) * 0.35
         let label = pages[0]!.label
         for (const pb of pane.querySelectorAll<HTMLElement>(".tei-pb[data-page]")) {
             if (pb.getBoundingClientRect().top > line) break
-            if (known.has(pb.dataset.page!)) label = pb.dataset.page!
+            const run = pb.dataset.pages?.split(" ")
+            // in a run of pages without transcription, keep the page picked in the viewer
+            if (run) label = run.includes(currentPage.value ?? "") ? currentPage.value! : run[0]!
+            else if (known.has(pb.dataset.page!)) label = pb.dataset.page!
         }
-        currentPage.value = label
+        if (label !== currentPage.value) currentPage.value = label
     })
 }
 
@@ -74,6 +83,12 @@ const foreignPage = computed(() =>
         : null,
 )
 const otherCharters = computed(() => (sheetCharters.value ?? []).filter((c) => c.id !== props.id))
+// a page of this charter's manuscript that it has no transcription for (listed in the text)
+const untranscribed = computed(() => {
+    const c = charter.value
+    const page = foreignPage.value
+    return !!c && !!page && [...c.pages.flatMap((p) => p.gapBefore ?? []), ...(c.gapAfter ?? [])].includes(page)
+})
 
 // ---- action highlighting --------------------------------------------------------
 const actionTypes = computed(() => [...new Set(charter.value?.actions.flatMap((a) => a.types) ?? [])])
@@ -386,7 +401,8 @@ const entities = computed(() => {
                 </div>
                 <div v-if="foreignPage" class="foreign-page" role="status">
                     <p>
-                        <strong>fol. {{ foreignPage }}</strong> is not part of this charter.
+                        <strong>fol. {{ foreignPage }}</strong>
+                        {{ untranscribed ? "has no transcription in this charter." : "is not part of this charter." }}
                         <template v-if="otherCharters.length">
                             On this page:
                             <template v-for="(c, i) in otherCharters" :key="c.id">

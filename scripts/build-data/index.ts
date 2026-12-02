@@ -35,7 +35,6 @@ import type {
     EntityKind,
     Facsimile,
     FacsimilePage,
-    PageRef,
 } from "../../shared/types"
 import { parseCharter } from "./charter"
 import { canvases, loadManifest, normLabel, shortLabel, type Canvas } from "./iiif"
@@ -383,37 +382,33 @@ for (const [key, loaded] of manifests) {
     facsimiles.set(fileKey, { pages })
     for (const c of users) {
         c.facsimile = fileKey
-        // pages of the manuscript skipped between two pages of the charter
-        const at = (p: PageRef) => list.findIndex((v) => v.id === p.canvas)
-        markGaps(c, (a, b) => {
-            const i = at(a)
-            const j = at(b)
-            return i >= 0 && j > i ? pages.slice(i + 1, j).map((p) => p.label) : []
+        // every page of the manuscript without a transcription in this charter is listed in the
+        // transcript: before the charter's next transcribed page, or after its last one
+        let run: string[] = []
+        list.forEach((canvas, i) => {
+            const own = c.pages.find((p) => p.canvas === canvas.id)
+            if (!own) return run.push(pages[i]!.label)
+            if (run.length) own.gapBefore = run
+            run = []
         })
+        if (run.length) c.gapAfter = run
     }
 }
 
-// without a manifest: folios in between, from labels like "3r" / "4v"
+// without a manifest: folios between two pages of the charter, from labels like "3r" / "4v"
 const folio = (label: string) => {
     const m = /^(\d+)([rv])$/i.exec(label.trim())
     return m ? Number(m[1]) * 2 + (m[2]!.toLowerCase() === "v" ? 1 : 0) : null
 }
 for (const c of charters) {
     if (c.facsimile) continue
-    markGaps(c, (a, b) => {
-        const i = folio(a.label)
-        const j = folio(b.label)
-        if (i === null || j === null || j <= i + 1 || j - i > 1000) return []
-        const out: string[] = []
-        for (let k = i + 1; k < j; k++) out.push(`${Math.floor(k / 2)}${k % 2 ? "v" : "r"}`)
-        return out
-    })
-}
-
-function markGaps(c: Charter, between: (a: PageRef, b: PageRef) => string[]) {
     for (let k = 1; k < c.pages.length; k++) {
-        const missing = between(c.pages[k - 1]!, c.pages[k]!)
-        if (missing.length) c.pages[k]!.gapBefore = { from: missing[0]!, to: missing.at(-1)!, count: missing.length }
+        const i = folio(c.pages[k - 1]!.label)
+        const j = folio(c.pages[k]!.label)
+        if (i === null || j === null || j <= i + 1 || j - i > 1000) continue
+        const missing: string[] = []
+        for (let f = i + 1; f < j; f++) missing.push(`${Math.floor(f / 2)}${f % 2 ? "v" : "r"}`)
+        c.pages[k]!.gapBefore = missing
     }
 }
 

@@ -99,10 +99,13 @@ UI language: **English**.
 - Actions (`rs[@type]`) are subtle: grey background in the text, small grey uppercase badges in the header,
   plain small uppercase text in lists (no badge styling). Hover highlights in yellow; a badge click jumps to
   the next occurrence and keeps it highlighted until the next click.
-- Page breaks render on their own line; line numbers always sit next to their line. Manuscript pages skipped between
-  two pages of a charter (`page.gapBefore`, from the manifest's page order, else folio arithmetic on labels like
-  `3r`/`4v`) get a placeholder line before the page break, in the text flow: "fol. 3r missing" or
-  "fol. 3r–5v missing (6 pages)"; clicking it shows the first of them in the facsimile.
+- Page breaks render on their own line; line numbers always sit next to their line. Manuscript pages without a
+  transcription in the charter get a placeholder line in the text flow, runs collapsed: "fol. 3r: no transcription",
+  "fol. 3r–5v: no transcription (6 pages)". With a IIIF manifest **every** page of it is accounted for: before the
+  next transcribed page (`page.gapBefore`) or after the last one (`charter.gapAfter`); without a manifest only the
+  folios between two pages (arithmetic on labels like `3r`/`4v`). Clicking a placeholder shows its first page; picking
+  one of its pages in the pager scrolls the transcript to it, and scrolling the transcript past it keeps the viewer in
+  sync. The header then says "fol. X has no transcription in this charter" (links other charters on that page).
 - Header is sticky. First row: collection and charter number left; manuscript shelfmark, date, folios and language
   right, each as a Lucide icon + plain text (no badge styling; language uppercase).
 - Below the transcript a footer shows manuscript (`msIdentifier`), `respStmt`, `funder` and `publicationStmt`.

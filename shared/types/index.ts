@@ -30,8 +30,8 @@ export interface PageRef {
     manifest?: string
     /** canvas of that manifest (surface/@sameAs, or found by label) */
     canvas?: string
-    /** manuscript pages between the previous page of this charter and this one (not transcribed) */
-    gapBefore?: { from: string; to: string; count: number }
+    /** manuscript pages without transcription in this charter, before this page (page labels, in order) */
+    gapBefore?: string[]
 }
 
 /** A charter on a facsimile page (for the page list of a whole manuscript). */
@@ -83,6 +83,8 @@ export interface Charter {
     title: string
     /** key of the whole manuscript's page list (public/data/facsimiles/<key>.json), when it comes from a IIIF manifest */
     facsimile?: string
+    /** manuscript pages without transcription after the charter's last page (page labels, in order) */
+    gapAfter?: string[]
     date: DateSpec
     locus: { from?: string; to?: string }
     language?: string
