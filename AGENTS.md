@@ -99,7 +99,10 @@ UI language: **English**.
 - Actions (`rs[@type]`) are subtle: grey background in the text, small grey uppercase badges in the header,
   plain small uppercase text in lists (no badge styling). Hover highlights in yellow; a badge click jumps to
   the next occurrence and keeps it highlighted until the next click.
-- Page breaks render on their own line; line numbers always sit next to their line.
+- Page breaks render on their own line; line numbers always sit next to their line. Manuscript pages skipped between
+  two pages of a charter (`page.gapBefore`, from the manifest's page order, else folio arithmetic on labels like
+  `3r`/`4v`) get a placeholder line before the page break, in the text flow: "fol. 3r missing" or
+  "fol. 3r–5v missing (6 pages)"; clicking it shows the first of them in the facsimile.
 - Header is sticky. First row: collection and charter number left; manuscript shelfmark, date, folios and language
   right, each as a Lucide icon + plain text (no badge styling; language uppercase).
 - Below the transcript a footer shows manuscript (`msIdentifier`), `respStmt`, `funder` and `publicationStmt`.

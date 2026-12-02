@@ -902,6 +902,17 @@ h2 {
     color: var(--accent);
 }
 
+/* manuscript pages skipped between two pages of the charter */
+.tei-pb.tei-gap {
+    width: auto;
+    margin: 1.4rem 0 0;
+    padding: 0.35rem 0.75rem;
+    font-style: italic;
+    text-align: center;
+    background: repeating-linear-gradient(45deg, var(--surface), var(--surface) 8px, var(--bg) 8px, var(--bg) 16px);
+    border-style: dashed;
+}
+
 .tei-text > .tei-pb:first-child {
     margin-top: 0;
 }

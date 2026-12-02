@@ -18,6 +18,9 @@ provide(
         kinds,
         notes: noteIds,
         lines: computed(() => props.lines ?? true),
+        gaps: computed(() =>
+            Object.fromEntries(props.charter.pages.filter((p) => p.gapBefore).map((p) => [p.label, p.gapBefore!])),
+        ),
     }),
 )
 </script>

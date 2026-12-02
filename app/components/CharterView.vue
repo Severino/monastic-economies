@@ -31,7 +31,10 @@ const currentPage = computed({
     },
 })
 
+// a page picked in the pager or text is not overridden by the scroll that follows it
+let pickedAt = 0
 function selectPage(label: string) {
+    pickedAt = performance.now()
     currentPage.value = label
     const pb = transcript.value?.querySelector<HTMLElement>(`.tei-pb[data-page="${CSS.escape(label)}"]`)
     const first = charter.value?.pages[0]?.label === label
@@ -46,6 +49,7 @@ let raf = 0
 function syncPage() {
     cancelAnimationFrame(raf)
     raf = requestAnimationFrame(() => {
+        if (performance.now() - pickedAt < 800) return
         const pane = transcript.value
         const pages = charter.value?.pages ?? []
         if (!pane || pages.length < 2) return

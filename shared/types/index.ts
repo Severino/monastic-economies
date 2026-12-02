@@ -30,6 +30,8 @@ export interface PageRef {
     manifest?: string
     /** canvas of that manifest (surface/@sameAs, or found by label) */
     canvas?: string
+    /** manuscript pages between the previous page of this charter and this one (not transcribed) */
+    gapBefore?: { from: string; to: string; count: number }
 }
 
 /** A charter on a facsimile page (for the page list of a whole manuscript). */
