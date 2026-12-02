@@ -1,3 +1,27 @@
+<template>
+    <div class="person-graph-wrap">
+        <div ref="container" class="person-graph" />
+        <PersonTips :tips="view.tips.value" />
+        <div v-if="legend.length" class="relation-legend" role="group" aria-label="Links followed">
+            <button
+                v-for="e in legend"
+                :key="e.name"
+                type="button"
+                class="legend-entry"
+                :class="{ off: !filters.relationOn(e.name), charters: e.charters }"
+                :aria-pressed="filters.relationOn(e.name)"
+                :title="filters.relationOn(e.name) ? 'Click to leave out' : 'Click to follow again'"
+                @click="filters.toggleRelation(e.name)"
+            >
+                <span class="swatch" />{{ e.name }}
+            </button>
+            <button type="button" class="link-btn small" :disabled="!anyOff" @click="filters.showAllRelations()">
+                Show all
+            </button>
+        </div>
+    </div>
+</template>
+
 <script setup lang="ts">
 import type { Person, PersonNetwork } from "#shared/types"
 import type { Fan, LiveNode, Rope } from "~/composables/useLiveLayout"
@@ -425,30 +449,6 @@ watch(
 onMounted(render)
 onBeforeUnmount(() => renderId++)
 </script>
-
-<template>
-    <div class="person-graph-wrap">
-        <div ref="container" class="person-graph" />
-        <PersonTips :tips="view.tips.value" />
-        <div v-if="legend.length" class="relation-legend" role="group" aria-label="Links followed">
-            <button
-                v-for="e in legend"
-                :key="e.name"
-                type="button"
-                class="legend-entry"
-                :class="{ off: !filters.relationOn(e.name), charters: e.charters }"
-                :aria-pressed="filters.relationOn(e.name)"
-                :title="filters.relationOn(e.name) ? 'Click to leave out' : 'Click to follow again'"
-                @click="filters.toggleRelation(e.name)"
-            >
-                <span class="swatch" />{{ e.name }}
-            </button>
-            <button type="button" class="link-btn small" :disabled="!anyOff" @click="filters.showAllRelations()">
-                Show all
-            </button>
-        </div>
-    </div>
-</template>
 
 <style scoped>
 .person-graph-wrap {

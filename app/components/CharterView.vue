@@ -1,3 +1,219 @@
+<template>
+    <div v-if="error" class="notice">Charter “{{ id }}” not found.</div>
+    <article v-else-if="charter" class="split charter-view">
+        <section class="pane facsimile" aria-label="Facsimile">
+            <FacsimileViewer
+                :pages="charter.pages"
+                :current="currentPage"
+                :facsimile="charter.facsimile"
+                @select="selectPage"
+                @sheet="sheetCharters = $event"
+            />
+            <Transition name="slide">
+                <aside v-if="panel === 'glossary'" id="glossary" class="side-panel entities" aria-label="Glossary">
+                    <div class="side-panel-head">
+                        <h2>Glossary</h2>
+                        <button type="button" class="icon-btn" aria-label="Close glossary" @click="panel = null">
+                            <X :size="18" aria-hidden="true" />
+                        </button>
+                    </div>
+                    <div v-if="entities.persons.length">
+                        <h3>Persons</h3>
+                        <ul>
+                            <li v-for="p in entities.persons" :key="p.id">
+                                <NuxtLink :to="`/persons/${p.id}`">{{ persons?.[p.id]?.name ?? p.id }}</NuxtLink>
+                                <span v-if="p.roles.length" class="muted"> · {{ p.roles.map(label).join(", ") }}</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div v-if="entities.places.length">
+                        <h3>Places</h3>
+                        <ul>
+                            <li v-for="p in entities.places" :key="p.id">
+                                <NuxtLink :to="`/places/${p.id}`">{{ placeName(places?.[p.id]) }}</NuxtLink>
+                                <span v-if="p.roles.length" class="muted"> · {{ p.roles.map(label).join(", ") }}</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div v-if="entities.orgs.length">
+                        <h3>Organisations</h3>
+                        <ul>
+                            <li v-for="o in entities.orgs" :key="o.id">
+                                {{ orgName(orgs?.[o.id]) }}
+                                <span v-if="o.roles.length" class="muted"> · {{ o.roles.map(label).join(", ") }}</span>
+                            </li>
+                        </ul>
+                    </div>
+                </aside>
+            </Transition>
+            <Transition name="slide">
+                <aside v-if="panel === 'source'" id="source" class="side-panel" aria-label="Source description">
+                    <div class="side-panel-head">
+                        <h2>Source description</h2>
+                        <button
+                            type="button"
+                            class="icon-btn"
+                            aria-label="Close source description"
+                            @click="panel = null"
+                        >
+                            <X :size="18" aria-hidden="true" />
+                        </button>
+                    </div>
+                    <SourceDescription :charter="charter" />
+                </aside>
+            </Transition>
+        </section>
+
+        <section ref="transcript" class="pane transcript">
+            <header ref="head" class="charter-head">
+                <div class="head-row">
+                    <p class="eyebrow">
+                        {{ charter.collection }} · no. {{ charter.number
+                        }}<template v-if="charter.altNumber"> ({{ charter.altNumber }})</template>
+                    </p>
+                    <ul class="meta-items">
+                        <li v-if="charter.manuscript.idno" :title="manuscriptTitle">
+                            <Library :size="15" aria-hidden="true" />
+                            <span class="sr-only">Manuscript</span>{{ charter.manuscript.idno }}
+                        </li>
+                        <li v-if="charter.locus.from" title="Folios">
+                            <BookOpen :size="15" aria-hidden="true" />
+                            <span class="sr-only">Folios</span>{{ charter.locus.from
+                            }}<template v-if="charter.locus.to">–{{ charter.locus.to }}</template>
+                        </li>
+                        <li title="Date">
+                            <CalendarDays :size="15" aria-hidden="true" />
+                            <span class="sr-only">Date</span>
+                            <time :datetime="charter.date.when">{{ formatDateHuman(charter.date) || "undated" }}</time>
+                        </li>
+                    </ul>
+                </div>
+                <h1>{{ charter.title }}</h1>
+                <div v-if="actionTypes.length" class="action-badges" aria-label="Actions in this charter">
+                    <button
+                        v-for="t in actionTypes"
+                        :key="t"
+                        type="button"
+                        class="action-badge"
+                        :class="{ lit: badgeLit(t) }"
+                        :title="`Jump to the next “${label(t)}”`"
+                        @mouseenter="hoverTypes = [t]"
+                        @mouseleave="hoverTypes = []"
+                        @click="nextOccurrence(t)"
+                    >
+                        {{ label(t) }}
+                    </button>
+                </div>
+                <div class="legend" role="group" aria-label="Highlighting">
+                    <button
+                        v-for="l in LEGEND"
+                        :key="l.key"
+                        type="button"
+                        class="legend-item"
+                        :class="[`legend-${l.key}`, { off: !isOn(l.key) }]"
+                        :aria-pressed="isOn(l.key)"
+                        @click="toggle(l.key)"
+                    >
+                        <span class="swatch" aria-hidden="true" />{{ l.label }}
+                    </button>
+                    <button
+                        type="button"
+                        class="legend-item toggle-btn line-toggle"
+                        :class="{ off: !lines }"
+                        :aria-pressed="lines"
+                        :title="lines ? 'Line breaks as in the manuscript' : 'Running text'"
+                        @click="lines = !lines"
+                    >
+                        <WrapText :size="15" aria-hidden="true" />
+                        Line breaks
+                    </button>
+                    <button
+                        type="button"
+                        class="legend-item toggle-btn glossary-toggle"
+                        :class="{ off: panel !== 'glossary' }"
+                        :aria-pressed="panel === 'glossary'"
+                        aria-controls="glossary"
+                        @click="togglePanel('glossary')"
+                    >
+                        <BookText :size="15" aria-hidden="true" />
+                        Glossary
+                    </button>
+                    <button
+                        type="button"
+                        class="legend-item toggle-btn source-toggle"
+                        :class="{ off: panel !== 'source' }"
+                        :aria-pressed="panel === 'source'"
+                        aria-controls="source"
+                        @click="togglePanel('source')"
+                    >
+                        <ScrollText :size="15" aria-hidden="true" />
+                        Source
+                    </button>
+                </div>
+                <div v-if="foreignPage" class="foreign-page" role="status">
+                    <p>
+                        <strong>fol. {{ foreignPage }}</strong>
+                        {{ untranscribed ? "has no transcription in this charter." : "is not part of this charter." }}
+                        <template v-if="otherCharters.length">
+                            On this page:
+                            <template v-for="(c, i) in otherCharters" :key="c.id">
+                                <template v-if="i">, </template>
+                                <NuxtLink
+                                    :to="{ path: `/charters/${c.id}`, query: { page: foreignPage } }"
+                                    :title="c.title"
+                                >
+                                    {{ c.collection }} no. {{ c.number }}
+                                </NuxtLink>
+                            </template>
+                        </template>
+                        <template v-else-if="sheetCharters"> No transcribed charter on this page. </template>
+                    </p>
+                    <button type="button" class="toggle-btn" @click="selectPage(charter.pages[0]!.label)">
+                        <Undo2 :size="15" aria-hidden="true" />
+                        Back to fol. {{ charter.pages[0]?.label }}
+                    </button>
+                </div>
+            </header>
+
+            <component :is="'style'" v-if="hoverCss">{{ hoverCss }}</component>
+            <div @mouseover="onTextOver" @mouseleave="onTextLeave" @click="onTextClick" @keydown="onTextKey">
+                <TeiText :charter="charter" :lines="lines" />
+            </div>
+
+            <footer class="charter-footer">
+                <dl>
+                    <div v-if="manuscriptLine">
+                        <dt>Manuscript</dt>
+                        <dd>{{ manuscriptLine }}</dd>
+                    </div>
+                    <div v-for="(r, i) in charter.edition.resp" :key="i">
+                        <dt>{{ r.resp || "Responsibility" }}</dt>
+                        <dd>{{ r.name }}</dd>
+                    </div>
+                    <div v-if="charter.edition.funder">
+                        <dt>Funded by</dt>
+                        <dd>
+                            <a
+                                v-if="charter.edition.funder.ref"
+                                :href="charter.edition.funder.ref"
+                                rel="noopener"
+                                target="_blank"
+                            >
+                                {{ charter.edition.funder.name }}
+                            </a>
+                            <template v-else>{{ charter.edition.funder.name }}</template>
+                        </dd>
+                    </div>
+                    <div v-if="charter.edition.publication?.length">
+                        <dt>Publication</dt>
+                        <dd><TeiNodes :nodes="charter.edition.publication" /></dd>
+                    </div>
+                </dl>
+            </footer>
+        </section>
+    </article>
+</template>
+
 <script setup lang="ts">
 import { BookOpen, BookText, CalendarDays, Languages, Library, ScrollText, Undo2, WrapText, X } from "lucide-vue-next"
 import type { FacsimileCharter } from "#shared/types"
@@ -246,222 +462,6 @@ const entities = computed(() => {
     return { persons: group("person"), places: group("place"), orgs: group("org") }
 })
 </script>
-
-<template>
-    <div v-if="error" class="notice">Charter “{{ id }}” not found.</div>
-    <article v-else-if="charter" class="split charter-view">
-        <section class="pane facsimile" aria-label="Facsimile">
-            <FacsimileViewer
-                :pages="charter.pages"
-                :current="currentPage"
-                :facsimile="charter.facsimile"
-                @select="selectPage"
-                @sheet="sheetCharters = $event"
-            />
-            <Transition name="slide">
-                <aside v-if="panel === 'glossary'" id="glossary" class="side-panel entities" aria-label="Glossary">
-                    <div class="side-panel-head">
-                        <h2>Glossary</h2>
-                        <button type="button" class="icon-btn" aria-label="Close glossary" @click="panel = null">
-                            <X :size="18" aria-hidden="true" />
-                        </button>
-                    </div>
-                    <div v-if="entities.persons.length">
-                        <h3>Persons</h3>
-                        <ul>
-                            <li v-for="p in entities.persons" :key="p.id">
-                                <NuxtLink :to="`/persons/${p.id}`">{{ persons?.[p.id]?.name ?? p.id }}</NuxtLink>
-                                <span v-if="p.roles.length" class="muted"> · {{ p.roles.map(label).join(", ") }}</span>
-                            </li>
-                        </ul>
-                    </div>
-                    <div v-if="entities.places.length">
-                        <h3>Places</h3>
-                        <ul>
-                            <li v-for="p in entities.places" :key="p.id">
-                                <NuxtLink :to="`/places/${p.id}`">{{ placeName(places?.[p.id]) }}</NuxtLink>
-                                <span v-if="p.roles.length" class="muted"> · {{ p.roles.map(label).join(", ") }}</span>
-                            </li>
-                        </ul>
-                    </div>
-                    <div v-if="entities.orgs.length">
-                        <h3>Organisations</h3>
-                        <ul>
-                            <li v-for="o in entities.orgs" :key="o.id">
-                                {{ orgName(orgs?.[o.id]) }}
-                                <span v-if="o.roles.length" class="muted"> · {{ o.roles.map(label).join(", ") }}</span>
-                            </li>
-                        </ul>
-                    </div>
-                </aside>
-            </Transition>
-            <Transition name="slide">
-                <aside v-if="panel === 'source'" id="source" class="side-panel" aria-label="Source description">
-                    <div class="side-panel-head">
-                        <h2>Source description</h2>
-                        <button
-                            type="button"
-                            class="icon-btn"
-                            aria-label="Close source description"
-                            @click="panel = null"
-                        >
-                            <X :size="18" aria-hidden="true" />
-                        </button>
-                    </div>
-                    <SourceDescription :charter="charter" />
-                </aside>
-            </Transition>
-        </section>
-
-        <section ref="transcript" class="pane transcript">
-            <header ref="head" class="charter-head">
-                <div class="head-row">
-                    <p class="eyebrow">
-                        {{ charter.collection }} · no. {{ charter.number
-                        }}<template v-if="charter.altNumber"> ({{ charter.altNumber }})</template>
-                    </p>
-                    <ul class="meta-items">
-                        <li v-if="charter.manuscript.idno" :title="manuscriptTitle">
-                            <Library :size="15" aria-hidden="true" />
-                            <span class="sr-only">Manuscript</span>{{ charter.manuscript.idno }}
-                        </li>
-                        <li v-if="charter.locus.from" title="Folios">
-                            <BookOpen :size="15" aria-hidden="true" />
-                            <span class="sr-only">Folios</span>{{ charter.locus.from
-                            }}<template v-if="charter.locus.to">–{{ charter.locus.to }}</template>
-                        </li>
-                        <li title="Date">
-                            <CalendarDays :size="15" aria-hidden="true" />
-                            <span class="sr-only">Date</span>
-                            <time :datetime="charter.date.when">{{ formatDateHuman(charter.date) || "undated" }}</time>
-                        </li>
-                    </ul>
-                </div>
-                <h1>{{ charter.title }}</h1>
-                <div v-if="actionTypes.length" class="action-badges" aria-label="Actions in this charter">
-                    <button
-                        v-for="t in actionTypes"
-                        :key="t"
-                        type="button"
-                        class="action-badge"
-                        :class="{ lit: badgeLit(t) }"
-                        :title="`Jump to the next “${label(t)}”`"
-                        @mouseenter="hoverTypes = [t]"
-                        @mouseleave="hoverTypes = []"
-                        @click="nextOccurrence(t)"
-                    >
-                        {{ label(t) }}
-                    </button>
-                </div>
-                <div class="legend" role="group" aria-label="Highlighting">
-                    <button
-                        v-for="l in LEGEND"
-                        :key="l.key"
-                        type="button"
-                        class="legend-item"
-                        :class="[`legend-${l.key}`, { off: !isOn(l.key) }]"
-                        :aria-pressed="isOn(l.key)"
-                        @click="toggle(l.key)"
-                    >
-                        <span class="swatch" aria-hidden="true" />{{ l.label }}
-                    </button>
-                    <button
-                        type="button"
-                        class="legend-item toggle-btn line-toggle"
-                        :class="{ off: !lines }"
-                        :aria-pressed="lines"
-                        :title="lines ? 'Line breaks as in the manuscript' : 'Running text'"
-                        @click="lines = !lines"
-                    >
-                        <WrapText :size="15" aria-hidden="true" />
-                        Line breaks
-                    </button>
-                    <button
-                        type="button"
-                        class="legend-item toggle-btn glossary-toggle"
-                        :class="{ off: panel !== 'glossary' }"
-                        :aria-pressed="panel === 'glossary'"
-                        aria-controls="glossary"
-                        @click="togglePanel('glossary')"
-                    >
-                        <BookText :size="15" aria-hidden="true" />
-                        Glossary
-                    </button>
-                    <button
-                        type="button"
-                        class="legend-item toggle-btn source-toggle"
-                        :class="{ off: panel !== 'source' }"
-                        :aria-pressed="panel === 'source'"
-                        aria-controls="source"
-                        @click="togglePanel('source')"
-                    >
-                        <ScrollText :size="15" aria-hidden="true" />
-                        Source
-                    </button>
-                </div>
-                <div v-if="foreignPage" class="foreign-page" role="status">
-                    <p>
-                        <strong>fol. {{ foreignPage }}</strong>
-                        {{ untranscribed ? "has no transcription in this charter." : "is not part of this charter." }}
-                        <template v-if="otherCharters.length">
-                            On this page:
-                            <template v-for="(c, i) in otherCharters" :key="c.id">
-                                <template v-if="i">, </template>
-                                <NuxtLink
-                                    :to="{ path: `/charters/${c.id}`, query: { page: foreignPage } }"
-                                    :title="c.title"
-                                >
-                                    {{ c.collection }} no. {{ c.number }}
-                                </NuxtLink>
-                            </template>
-                        </template>
-                        <template v-else-if="sheetCharters"> No transcribed charter on this page. </template>
-                    </p>
-                    <button type="button" class="toggle-btn" @click="selectPage(charter.pages[0]!.label)">
-                        <Undo2 :size="15" aria-hidden="true" />
-                        Back to fol. {{ charter.pages[0]?.label }}
-                    </button>
-                </div>
-            </header>
-
-            <component :is="'style'" v-if="hoverCss">{{ hoverCss }}</component>
-            <div @mouseover="onTextOver" @mouseleave="onTextLeave" @click="onTextClick" @keydown="onTextKey">
-                <TeiText :charter="charter" :lines="lines" />
-            </div>
-
-            <footer class="charter-footer">
-                <dl>
-                    <div v-if="manuscriptLine">
-                        <dt>Manuscript</dt>
-                        <dd>{{ manuscriptLine }}</dd>
-                    </div>
-                    <div v-for="(r, i) in charter.edition.resp" :key="i">
-                        <dt>{{ r.resp || "Responsibility" }}</dt>
-                        <dd>{{ r.name }}</dd>
-                    </div>
-                    <div v-if="charter.edition.funder">
-                        <dt>Funded by</dt>
-                        <dd>
-                            <a
-                                v-if="charter.edition.funder.ref"
-                                :href="charter.edition.funder.ref"
-                                rel="noopener"
-                                target="_blank"
-                            >
-                                {{ charter.edition.funder.name }}
-                            </a>
-                            <template v-else>{{ charter.edition.funder.name }}</template>
-                        </dd>
-                    </div>
-                    <div v-if="charter.edition.publication?.length">
-                        <dt>Publication</dt>
-                        <dd><TeiNodes :nodes="charter.edition.publication" /></dd>
-                    </div>
-                </dl>
-            </footer>
-        </section>
-    </article>
-</template>
 
 <style scoped>
 @media (max-width: 899px) {

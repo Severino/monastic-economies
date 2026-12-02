@@ -1,14 +1,3 @@
-<script setup lang="ts">
-import NavigationButton from "~/components/Buttons/NavigationButton.vue"
-import charterPlaceholder from "~/assets/images/charter-ai-placeholder.png"
-import personsPlaceholder from "~/assets/images/persons-ai-placeholder.png"
-import mapPlaceholder from "~/assets/images/map-ai-placeholder.png"
-
-const { data: catalog } = await useCatalog()
-const { data: persons } = await usePersons()
-const { data: places } = await usePlaces()
-</script>
-
 <template>
     <div class="container home">
         <h1>Monastic Economies</h1>
@@ -33,6 +22,17 @@ const { data: places } = await usePlaces()
         </nav>
     </div>
 </template>
+
+<script setup lang="ts">
+import NavigationButton from "~/components/Buttons/NavigationButton.vue"
+import charterPlaceholder from "~/assets/images/charter-ai-placeholder.png"
+import personsPlaceholder from "~/assets/images/persons-ai-placeholder.png"
+import mapPlaceholder from "~/assets/images/map-ai-placeholder.png"
+
+const { data: catalog } = await useCatalog()
+const { data: persons } = await usePersons()
+const { data: places } = await usePlaces()
+</script>
 
 <style scoped>
 .home .lead {

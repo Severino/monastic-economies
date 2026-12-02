@@ -1,3 +1,16 @@
+<template>
+    <div class="tei-text" :class="[{ 'tei-running': !lines }, hidden.map((k) => `off-${k}`)]">
+        <TeiNodes :nodes="charter.body" />
+        <component :is="gapLine(charter.gapAfter)" v-if="charter.gapAfter?.length" />
+        <ol v-if="noteIds.length" class="tei-notes">
+            <li v-for="id in noteIds" :id="`note-${id}`" :key="id">
+                <TeiNodes :nodes="charter.notes[id]!" />
+                <a :href="`#anchor-${id}`" class="back" aria-label="back to text">↩</a>
+            </li>
+        </ol>
+    </div>
+</template>
+
 <script setup lang="ts">
 import type { Charter, EntityKind } from "#shared/types"
 import { TEI_CONTEXT, gapLine } from "./TeiNodes"
@@ -24,19 +37,6 @@ provide(
     }),
 )
 </script>
-
-<template>
-    <div class="tei-text" :class="[{ 'tei-running': !lines }, hidden.map((k) => `off-${k}`)]">
-        <TeiNodes :nodes="charter.body" />
-        <component :is="gapLine(charter.gapAfter)" v-if="charter.gapAfter?.length" />
-        <ol v-if="noteIds.length" class="tei-notes">
-            <li v-for="id in noteIds" :id="`note-${id}`" :key="id">
-                <TeiNodes :nodes="charter.notes[id]!" />
-                <a :href="`#anchor-${id}`" class="back" aria-label="back to text">↩</a>
-            </li>
-        </ol>
-    </div>
-</template>
 
 <style scoped>
 .tei-text {

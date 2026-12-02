@@ -1,13 +1,3 @@
-<script setup lang="ts">
-const props = defineProps<{ id: string }>()
-const { data: places } = await usePlaces()
-const { data: catalog } = await useCatalog()
-
-const place = computed(() => places.value?.[props.id])
-const roles = computed(() => Object.fromEntries(place.value?.charters.map((c) => [c.id, c.roles]) ?? []))
-const entries = computed(() => (catalog.value ?? []).filter((e) => roles.value[e.id]))
-</script>
-
 <template>
     <div v-if="!place" class="notice">Place “{{ id }}” not found.</div>
     <article v-else class="container">
@@ -34,3 +24,13 @@ const entries = computed(() => (catalog.value ?? []).filter((e) => roles.value[e
         <CharterList :entries="entries" :roles="roles" />
     </article>
 </template>
+
+<script setup lang="ts">
+const props = defineProps<{ id: string }>()
+const { data: places } = await usePlaces()
+const { data: catalog } = await useCatalog()
+
+const place = computed(() => places.value?.[props.id])
+const roles = computed(() => Object.fromEntries(place.value?.charters.map((c) => [c.id, c.roles]) ?? []))
+const entries = computed(() => (catalog.value ?? []).filter((e) => roles.value[e.id]))
+</script>

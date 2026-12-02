@@ -1,63 +1,3 @@
-<script setup lang="ts">
-import type { Charter, TeiNode } from "#shared/types"
-
-// All fields of teiHeader/fileDesc/sourceDesc/msDesc, grouped for reading:
-// summary, the charter (msPart), the manuscript it is copied in (msIdentifier),
-// physical description (physDesc).
-const props = defineProps<{ charter: Charter }>()
-
-const hasNodes = (n?: TeiNode[]) => !!n?.some((x) => typeof x !== "string" || x.trim())
-
-let languageNames: Intl.DisplayNames | undefined
-try {
-    languageNames = new Intl.DisplayNames(["en"], { type: "language" })
-} catch {
-    /* older runtimes: show the code */
-}
-const languageName = (code?: string) => {
-    if (!code) return ""
-    try {
-        return languageNames?.of(code) ?? code
-    } catch {
-        return code
-    }
-}
-const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-
-/** summary as one entry per language: <choice><seg xml:lang> gives parallel versions. */
-const summaries = computed(() => {
-    const nodes = props.charter.summary ?? []
-    const choice = nodes.find((n) => typeof n !== "string" && n.t === "choice")
-    if (choice && typeof choice !== "string") {
-        const segs = (choice.c ?? []).filter((n) => typeof n !== "string" && n.t === "seg")
-        return segs.map((s) => {
-            const seg = s as Exclude<TeiNode, string>
-            return { lang: languageName(seg.a?.["xml:lang"]), nodes: seg.c ?? [] }
-        })
-    }
-    return hasNodes(nodes) ? [{ lang: "", nodes }] : []
-})
-
-const folios = computed(() => {
-    const { from, to } = props.charter.locus
-    return [from, to].filter(Boolean).join("–")
-})
-
-const place = computed(() => {
-    const m = props.charter.manuscript
-    return [m.settlement, m.country].filter(Boolean).join(", ")
-})
-
-const phys = computed(() => props.charter.physDesc)
-const hasPhys = computed(
-    () =>
-        !!phys.value.hand ||
-        hasNodes(phys.value.script) ||
-        !!phys.value.decoration?.length ||
-        hasNodes(phys.value.additions),
-)
-</script>
-
 <template>
     <div class="source-desc">
         <section v-if="summaries.length">
@@ -155,6 +95,66 @@ const hasPhys = computed(
         </section>
     </div>
 </template>
+
+<script setup lang="ts">
+import type { Charter, TeiNode } from "#shared/types"
+
+// All fields of teiHeader/fileDesc/sourceDesc/msDesc, grouped for reading:
+// summary, the charter (msPart), the manuscript it is copied in (msIdentifier),
+// physical description (physDesc).
+const props = defineProps<{ charter: Charter }>()
+
+const hasNodes = (n?: TeiNode[]) => !!n?.some((x) => typeof x !== "string" || x.trim())
+
+let languageNames: Intl.DisplayNames | undefined
+try {
+    languageNames = new Intl.DisplayNames(["en"], { type: "language" })
+} catch {
+    /* older runtimes: show the code */
+}
+const languageName = (code?: string) => {
+    if (!code) return ""
+    try {
+        return languageNames?.of(code) ?? code
+    } catch {
+        return code
+    }
+}
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+
+/** summary as one entry per language: <choice><seg xml:lang> gives parallel versions. */
+const summaries = computed(() => {
+    const nodes = props.charter.summary ?? []
+    const choice = nodes.find((n) => typeof n !== "string" && n.t === "choice")
+    if (choice && typeof choice !== "string") {
+        const segs = (choice.c ?? []).filter((n) => typeof n !== "string" && n.t === "seg")
+        return segs.map((s) => {
+            const seg = s as Exclude<TeiNode, string>
+            return { lang: languageName(seg.a?.["xml:lang"]), nodes: seg.c ?? [] }
+        })
+    }
+    return hasNodes(nodes) ? [{ lang: "", nodes }] : []
+})
+
+const folios = computed(() => {
+    const { from, to } = props.charter.locus
+    return [from, to].filter(Boolean).join("–")
+})
+
+const place = computed(() => {
+    const m = props.charter.manuscript
+    return [m.settlement, m.country].filter(Boolean).join(", ")
+})
+
+const phys = computed(() => props.charter.physDesc)
+const hasPhys = computed(
+    () =>
+        !!phys.value.hand ||
+        hasNodes(phys.value.script) ||
+        !!phys.value.decoration?.length ||
+        hasNodes(phys.value.additions),
+)
+</script>
 
 <style scoped>
 /* source description panel (sourceDesc) */

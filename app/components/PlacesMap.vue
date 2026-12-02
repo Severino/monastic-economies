@@ -1,3 +1,7 @@
+<template>
+    <div ref="container" class="places-map" role="region" aria-label="Map of places" />
+</template>
+
 <script setup lang="ts">
 import type { ExpressionSpecification, GeoJSONSource, Map as MlMap, MapLayerMouseEvent } from "maplibre-gl"
 import "maplibre-gl/dist/maplibre-gl.css"
@@ -233,10 +237,6 @@ watch(
 
 onBeforeUnmount(() => map?.remove())
 </script>
-
-<template>
-    <div ref="container" class="places-map" role="region" aria-label="Map of places" />
-</template>
 
 <!-- MapLibre builds its controls itself: they get no scope attribute -->
 <style>

@@ -1,3 +1,66 @@
+<template>
+    <div ref="root" class="filter-select" :class="{ open, set: !!modelValue }">
+        <button
+            type="button"
+            class="fs-button"
+            :aria-label="ariaLabel"
+            aria-haspopup="listbox"
+            :aria-expanded="open"
+            @click="open ? hide() : show()"
+            @keydown.down.prevent="show()"
+        >
+            <span class="fs-value">{{ current?.label ?? allLabel }}</span>
+            <ChevronDown :size="16" class="fs-chevron" />
+        </button>
+        <button
+            v-if="modelValue"
+            type="button"
+            class="fs-clear"
+            :aria-label="`Clear ${ariaLabel.toLowerCase()} filter`"
+            title="Clear"
+            @click="clear"
+        >
+            <X :size="15" />
+        </button>
+        <div v-if="open" class="fs-popover">
+            <input
+                ref="input"
+                v-model="query"
+                type="search"
+                class="fs-input"
+                :placeholder="`Filter ${ariaLabel.toLowerCase()}s…`"
+                role="combobox"
+                aria-autocomplete="list"
+                :aria-controls="`${id}-list`"
+                :aria-activedescendant="items.length ? `${id}-opt-${active}` : undefined"
+                @keydown="onKey"
+            />
+            <ul :id="`${id}-list`" ref="list" class="fs-list" role="listbox" :aria-label="ariaLabel">
+                <li
+                    v-for="(o, i) in items"
+                    :id="`${id}-opt-${i}`"
+                    :key="o.value"
+                    role="option"
+                    :aria-selected="o.value === modelValue"
+                    :class="{ active: i === active, all: !o.value }"
+                    @pointerenter="active = i"
+                    @click="choose(o)"
+                >
+                    <Check v-if="o.value === modelValue" :size="14" class="fs-check" />
+                    <span v-else class="fs-check" />
+                    <span
+                        ><template v-for="(p, j) in markParts(o.label, terms)" :key="j"
+                            ><mark v-if="p.hit">{{ p.text }}</mark
+                            ><template v-else>{{ p.text }}</template></template
+                        ></span
+                    >
+                </li>
+                <li v-if="!items.length" class="fs-empty" role="presentation">No matches</li>
+            </ul>
+        </div>
+    </div>
+</template>
+
 <script setup lang="ts">
 // Select with a text filter: a button opens a popover with a search box and the matching options.
 import { Check, ChevronDown, X } from "lucide-vue-next"
@@ -93,69 +156,6 @@ onBeforeUnmount(() => {
     document.removeEventListener("focusin", onOutside)
 })
 </script>
-
-<template>
-    <div ref="root" class="filter-select" :class="{ open, set: !!modelValue }">
-        <button
-            type="button"
-            class="fs-button"
-            :aria-label="ariaLabel"
-            aria-haspopup="listbox"
-            :aria-expanded="open"
-            @click="open ? hide() : show()"
-            @keydown.down.prevent="show()"
-        >
-            <span class="fs-value">{{ current?.label ?? allLabel }}</span>
-            <ChevronDown :size="16" class="fs-chevron" />
-        </button>
-        <button
-            v-if="modelValue"
-            type="button"
-            class="fs-clear"
-            :aria-label="`Clear ${ariaLabel.toLowerCase()} filter`"
-            title="Clear"
-            @click="clear"
-        >
-            <X :size="15" />
-        </button>
-        <div v-if="open" class="fs-popover">
-            <input
-                ref="input"
-                v-model="query"
-                type="search"
-                class="fs-input"
-                :placeholder="`Filter ${ariaLabel.toLowerCase()}s…`"
-                role="combobox"
-                aria-autocomplete="list"
-                :aria-controls="`${id}-list`"
-                :aria-activedescendant="items.length ? `${id}-opt-${active}` : undefined"
-                @keydown="onKey"
-            />
-            <ul :id="`${id}-list`" ref="list" class="fs-list" role="listbox" :aria-label="ariaLabel">
-                <li
-                    v-for="(o, i) in items"
-                    :id="`${id}-opt-${i}`"
-                    :key="o.value"
-                    role="option"
-                    :aria-selected="o.value === modelValue"
-                    :class="{ active: i === active, all: !o.value }"
-                    @pointerenter="active = i"
-                    @click="choose(o)"
-                >
-                    <Check v-if="o.value === modelValue" :size="14" class="fs-check" />
-                    <span v-else class="fs-check" />
-                    <span
-                        ><template v-for="(p, j) in markParts(o.label, terms)" :key="j"
-                            ><mark v-if="p.hit">{{ p.text }}</mark
-                            ><template v-else>{{ p.text }}</template></template
-                        ></span
-                    >
-                </li>
-                <li v-if="!items.length" class="fs-empty" role="presentation">No matches</li>
-            </ul>
-        </div>
-    </div>
-</template>
 
 <style scoped>
 .filter-select {

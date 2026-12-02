@@ -1,3 +1,37 @@
+<template>
+    <div class="container">
+        <h1>Persons</h1>
+        <SearchField v-model="text" placeholder="Search persons…" label="Search persons" />
+        <p class="muted">{{ list.length }} person{{ list.length === 1 ? "" : "s" }}</p>
+        <nav v-if="groups.length > 1" class="letter-nav" aria-label="Jump to letter">
+            <a v-for="[letter] in groups" :key="letter" :href="`#letter-${letter}`">{{ letter }}</a>
+        </nav>
+        <section v-for="[letter, items] in groups" :key="letter" class="letter-group">
+            <h2 :id="`letter-${letter}`">{{ letter }}</h2>
+            <ul class="person-list">
+                <li v-for="p in items" :key="p.id">
+                    <component
+                        :is="sexIcon(p.sex).icon"
+                        :size="15"
+                        class="sex-icon"
+                        :class="{ unknown: sexIcon(p.sex).label === 'sex unknown' }"
+                        :aria-label="sexIcon(p.sex).label"
+                        role="img"
+                    />
+                    <NuxtLink
+                        :to="`/persons/${p.id}`"
+                        :title="p.altNames.length ? `also: ${p.altNames.join(', ')}` : undefined"
+                        >{{ p.name }}</NuxtLink
+                    >
+                    <span class="muted small">
+                        {{ p.charters.length }} charter{{ p.charters.length === 1 ? "" : "s" }}</span
+                    >
+                </li>
+            </ul>
+        </section>
+    </div>
+</template>
+
 <script setup lang="ts">
 import { CircleDashed, Mars, Venus } from "lucide-vue-next"
 import { matchesAll, queryTerms } from "#shared/search"
@@ -46,40 +80,6 @@ function sexIcon(s?: string) {
           : { icon: CircleDashed, label: "sex unknown" }
 }
 </script>
-
-<template>
-    <div class="container">
-        <h1>Persons</h1>
-        <SearchField v-model="text" placeholder="Search persons…" label="Search persons" />
-        <p class="muted">{{ list.length }} person{{ list.length === 1 ? "" : "s" }}</p>
-        <nav v-if="groups.length > 1" class="letter-nav" aria-label="Jump to letter">
-            <a v-for="[letter] in groups" :key="letter" :href="`#letter-${letter}`">{{ letter }}</a>
-        </nav>
-        <section v-for="[letter, items] in groups" :key="letter" class="letter-group">
-            <h2 :id="`letter-${letter}`">{{ letter }}</h2>
-            <ul class="person-list">
-                <li v-for="p in items" :key="p.id">
-                    <component
-                        :is="sexIcon(p.sex).icon"
-                        :size="15"
-                        class="sex-icon"
-                        :class="{ unknown: sexIcon(p.sex).label === 'sex unknown' }"
-                        :aria-label="sexIcon(p.sex).label"
-                        role="img"
-                    />
-                    <NuxtLink
-                        :to="`/persons/${p.id}`"
-                        :title="p.altNames.length ? `also: ${p.altNames.join(', ')}` : undefined"
-                        >{{ p.name }}</NuxtLink
-                    >
-                    <span class="muted small">
-                        {{ p.charters.length }} charter{{ p.charters.length === 1 ? "" : "s" }}</span
-                    >
-                </li>
-            </ul>
-        </section>
-    </div>
-</template>
 
 <style scoped>
 a {

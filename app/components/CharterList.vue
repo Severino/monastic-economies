@@ -1,20 +1,3 @@
-<script setup lang="ts">
-import type { CatalogEntry } from "#shared/types"
-import { markParts, type TextPart } from "#shared/search"
-
-const props = defineProps<{
-    entries: CatalogEntry[]
-    roles?: Record<string, string[]>
-    /** matches of the current search, highlighted in title, issuers and snippet */
-    highlight?: string[]
-    snippets?: Record<string, { parts: TextPart[]; count: number } | null>
-}>()
-const { data: persons } = await usePersons()
-
-const issuers = (e: CatalogEntry) => e.issuers.map((i) => persons.value?.[i]?.name ?? i).join(", ")
-const mark = (s: string): TextPart[] => markParts(s, props.highlight ?? [])
-</script>
-
 <template>
     <ul class="charter-list">
         <li v-for="e in entries" :key="e.id">
@@ -50,6 +33,23 @@ const mark = (s: string): TextPart[] => markParts(s, props.highlight ?? [])
         </li>
     </ul>
 </template>
+
+<script setup lang="ts">
+import type { CatalogEntry } from "#shared/types"
+import { markParts, type TextPart } from "#shared/search"
+
+const props = defineProps<{
+    entries: CatalogEntry[]
+    roles?: Record<string, string[]>
+    /** matches of the current search, highlighted in title, issuers and snippet */
+    highlight?: string[]
+    snippets?: Record<string, { parts: TextPart[]; count: number } | null>
+}>()
+const { data: persons } = await usePersons()
+
+const issuers = (e: CatalogEntry) => e.issuers.map((i) => persons.value?.[i]?.name ?? i).join(", ")
+const mark = (s: string): TextPart[] => markParts(s, props.highlight ?? [])
+</script>
 
 <style scoped>
 .charter-card .title-row {
