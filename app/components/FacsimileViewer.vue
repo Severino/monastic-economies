@@ -1,12 +1,12 @@
 <template>
-    <div class="facsimile-viewer">
+    <div ref="root" class="facsimile-viewer" :class="{ fullscreen }">
         <div v-if="page" class="facsimile-stage">
             <div
                 v-show="!broken[page.label]"
                 ref="container"
                 class="osd"
                 role="img"
-                :aria-label="`Facsimile, fol. ${page.label}`"
+                :aria-label="`Facsimile, fol. ${shownLabel || page.label}`"
             />
             <div v-if="broken[page.label]" class="img-missing">
                 <span>fol. {{ page.label }}</span>
@@ -45,6 +45,29 @@
                 <button type="button" title="Fit page" aria-label="Fit page" :disabled="zoom <= 0.01" @click="fit">
                     <Maximize />
                 </button>
+                <span class="zoom-sep" aria-hidden="true" />
+                <button
+                    v-if="sheets.length > 1"
+                    type="button"
+                    :title="double ? 'Single pages' : 'Double pages'"
+                    aria-label="Double pages"
+                    :aria-pressed="double"
+                    :class="{ on: double }"
+                    @click="toggleDouble"
+                >
+                    <BookOpen v-if="double" />
+                    <FileIcon v-else />
+                </button>
+                <button
+                    v-if="canFullscreen"
+                    type="button"
+                    :title="fullscreen ? 'Exit full screen (Esc)' : 'Full screen'"
+                    :aria-label="fullscreen ? 'Exit full screen' : 'Full screen'"
+                    @click="toggleFullscreen"
+                >
+                    <Shrink v-if="fullscreen" />
+                    <Expand v-else />
+                </button>
             </div>
         </div>
         <div v-else class="img-missing">
@@ -66,8 +89,8 @@
                     :key="s.label"
                     type="button"
                     class="pager-page"
-                    :class="{ active: i === index, own: s.own, thumb: !!s.thumb }"
-                    :aria-current="i === index ? 'page' : undefined"
+                    :class="{ active: shownIdx.includes(i), own: s.own, thumb: !!s.thumb }"
+                    :aria-current="shownIdx.includes(i) ? 'page' : undefined"
                     :title="sheetTitle(s)"
                     tabindex="-1"
                     @click="goTo(i)"
@@ -90,7 +113,7 @@
                     type="button"
                     title="Previous page"
                     aria-label="Previous page"
-                    :disabled="index <= 0"
+                    :disabled="shownIdx[0]! <= 0"
                     @click="go(-1)"
                 >
                     <ChevronLeft />
@@ -112,7 +135,7 @@
                     type="button"
                     title="Next page"
                     aria-label="Next page"
-                    :disabled="index >= sheets.length - 1"
+                    :disabled="shownIdx.at(-1)! >= sheets.length - 1"
                     @click="go(1)"
                 >
                     <ChevronRight />
@@ -132,7 +155,19 @@
 </template>
 
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Maximize, ZoomIn, ZoomOut } from "lucide-vue-next"
+import {
+    BookOpen,
+    ChevronLeft,
+    ChevronRight,
+    ChevronsLeft,
+    ChevronsRight,
+    Expand,
+    File as FileIcon,
+    Maximize,
+    Shrink,
+    ZoomIn,
+    ZoomOut,
+} from "lucide-vue-next"
 import type OpenSeadragon from "openseadragon"
 import type { Facsimile, FacsimileCharter, PageRef } from "#shared/types"
 
@@ -161,6 +196,8 @@ interface Sheet {
     /** one of this charter's pages */
     own: boolean
     charters?: FacsimileCharter[]
+    /** never half of a double page */
+    single?: boolean
 }
 
 const imageBase = useRuntimeConfig().public.imageBase
@@ -193,6 +230,7 @@ const sheets = computed<Sheet[]>(() => {
             thumb: p.thumb ?? mine?.thumb,
             own: !!mine,
             charters: p.charters,
+            single: p.single,
         }
     })
 })
@@ -205,6 +243,63 @@ const page = computed<Sheet | undefined>(
     () => sheets.value[index.value] ?? ownSheets.value.find((s) => s.label === props.current) ?? sheets.value[0],
 )
 
+// ---- double pages ---------------------------------------------------------------
+// Pairs: a verso and the next recto ("2v" + "3r") when the labels are folios; otherwise,
+// as IIIF "paged" books are laid out, the first page alone and then pairs. Pages marked
+// non-paged / facing-pages in the manifest always stand alone.
+const DOUBLE_KEY = "monastic-economies:facsimile-double"
+const double = ref(false)
+const folio = (label: string) => {
+    const m = /^(\d+)([rv])$/i.exec(label)
+    return m ? Number(m[1]) * 2 + (m[2]!.toLowerCase() === "v" ? 1 : 0) : null
+}
+const spreads = computed<number[][]>(() => {
+    const list = sheets.value
+    const byFolio = list.some((s) => folio(s.label) !== null)
+    const out: number[][] = []
+    let paged = 0 // pages laid out so far without folio labels
+    for (let i = 0; i < list.length; i++) {
+        const a = list[i]!
+        const b = list[i + 1]
+        let pair = false
+        if (b && !a.single && !b.single) {
+            if (byFolio) {
+                const fa = folio(a.label)
+                const fb = folio(b.label)
+                pair = fa !== null && fb === fa + 1 && fa % 2 === 1
+            } else pair = paged % 2 === 1
+        }
+        if (!a.single) paged += pair ? 2 : 1
+        out.push(pair ? [i, ++i] : [i])
+    }
+    return out
+})
+const spreadOf = computed(() => spreads.value.findIndex((sp) => sp.includes(index.value)))
+/** indexes of the pages shown now */
+const shownIdx = computed(() => (double.value && spreadOf.value >= 0 ? spreads.value[spreadOf.value]! : [index.value]))
+const shown = computed<Sheet[]>(() =>
+    double.value && spreadOf.value >= 0 ? shownIdx.value.map((i) => sheets.value[i]!) : page.value ? [page.value] : [],
+)
+const shownLabel = computed(() => shown.value.map((s) => s.label).join("–"))
+function toggleDouble() {
+    double.value = !double.value
+    try {
+        localStorage.setItem(DOUBLE_KEY, double.value ? "1" : "0")
+    } catch {
+        /* storage unavailable */
+    }
+}
+
+// ---- full screen (the whole viewer with its pager) ---------------------------------
+const root = ref<HTMLElement>()
+const canFullscreen = ref(false)
+const fullscreen = ref(false)
+const onFullscreenChange = () => (fullscreen.value = document.fullscreenElement === root.value)
+function toggleFullscreen() {
+    if (document.fullscreenElement) document.exitFullscreen()
+    else root.value?.requestFullscreen().catch(() => {})
+}
+
 const sheetTitle = (s: Sheet) =>
     `fol. ${s.label}` +
     (s.charters?.length ? ` · ${s.charters.map((c) => `${c.collection} no. ${c.number}`).join(", ")}` : "")
@@ -213,7 +308,11 @@ function goTo(i: number) {
     const next = sheets.value[Math.max(0, Math.min(sheets.value.length - 1, i))]
     if (next && next.label !== page.value?.label) emit("select", next.label)
 }
-const go = (delta: number) => goTo(index.value + delta)
+function go(delta: number) {
+    if (!double.value || spreadOf.value < 0) return goTo(index.value + delta)
+    const next = spreads.value[spreadOf.value + delta]
+    if (next) goTo(next[0]!)
+}
 
 // page input: a folio label ("3r", "fol. 3r") or a page number (1 = first page)
 const jumpTo = ref("")
@@ -280,6 +379,19 @@ function openPage() {
     const p = page.value
     if (!v || !p) return
     attempt = 0
+    if (shown.value.length > 1) {
+        // double page: side by side, a small gap between them; each page with its first source
+        // (a page that fails is replaced by its fallback, see add-item-failed)
+        v.open(
+            shown.value.map((s, k) => ({
+                tileSource: sources(s)[0] as string,
+                x: k * 1.02,
+                y: 0,
+                width: 1,
+            })),
+        )
+        return
+    }
     const list = sources(p)
     if (list.length) v.open(list[0] as string)
     else broken.value[p.label] = true
@@ -337,9 +449,22 @@ onMounted(async () => {
         if (page.value) broken.value[page.value.label] = false
         syncZoom()
     })
+    v.addHandler("add-item-failed", (e) => {
+        // one page of a double page: try its fallback in the same place
+        const k = shown.value.findIndex((s) => sources(s)[0] === e.source)
+        const fallback = k >= 0 ? sources(shown.value[k]!)[1] : undefined
+        if (fallback && shown.value.length > 1)
+            v.addTiledImage({ tileSource: fallback as string, x: k * 1.02, y: 0, width: 1 })
+    })
     v.addHandler("open-failed", () => {
         const p = page.value
         if (!p) return
+        if (shown.value.length > 1) {
+            // both pages failed: show the current page alone, with its fallbacks
+            attempt = 0
+            const list = sources(p)
+            if (list.length) return v.open(list[0] as string)
+        }
         const next = sources(p)[++attempt]
         if (next) v.open(next as string)
         else broken.value[p.label] = true
@@ -357,11 +482,22 @@ onMounted(async () => {
     for (const e of ["canvas-scroll", "canvas-pinch", "canvas-double-click"] as const)
         v.addHandler(e, () => (fitted = false))
     viewer.value = v
+    canFullscreen.value = !!document.fullscreenEnabled
+    document.addEventListener("fullscreenchange", onFullscreenChange)
+    let stored: string | null = null
+    try {
+        stored = localStorage.getItem(DOUBLE_KEY)
+    } catch {
+        /* storage unavailable */
+    }
+    double.value = stored === "1"
     openPage()
     nextTick(() => centreTile(false))
     if (props.facsimile) {
         try {
             manuscript.value = await $fetch<Facsimile>(`/data/facsimiles/${props.facsimile}.json`)
+            // a book the manifest calls "paged" opens as double pages unless the viewer chose otherwise
+            if (stored === null && manuscript.value.paged) double.value = true
             nextTick(() => centreTile(false))
         } catch {
             // the charter's own pages are still there
@@ -370,11 +506,14 @@ onMounted(async () => {
 })
 
 watch(
-    () => page.value && page.value.label + JSON.stringify(sources(page.value)),
+    () => shown.value.map((s) => s.label + JSON.stringify(sources(s))).join("|"),
     (now, before) => {
         if (now !== before) openPage()
     },
 )
 
-onBeforeUnmount(() => viewer.value?.destroy())
+onBeforeUnmount(() => {
+    document.removeEventListener("fullscreenchange", onFullscreenChange)
+    viewer.value?.destroy()
+})
 </script>

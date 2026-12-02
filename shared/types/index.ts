@@ -52,10 +52,14 @@ export interface FacsimilePage {
     thumb?: string
     /** charters (partly) on this page */
     charters: FacsimileCharter[]
+    /** never half of a double page (IIIF "non-paged", or a canvas that already shows both facing pages) */
+    single?: boolean
 }
 
 /** public/data/facsimiles/<key>.json, fetched by the viewer in the browser */
 export interface Facsimile {
+    /** the manifest says the book is meant to be shown as double pages (IIIF behavior "paged") */
+    paged?: boolean
     pages: FacsimilePage[]
 }
 

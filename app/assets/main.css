@@ -1817,3 +1817,19 @@ select {
     background: none;
     cursor: pointer;
 }
+
+/* facsimile viewer: double pages and full screen toggles next to the zoom controls */
+.zoom-sep {
+    width: 1px;
+    height: 1.2rem;
+    margin: 0 0.15rem;
+    background: var(--border);
+}
+
+.zoom-controls button.on {
+    color: var(--accent);
+}
+
+.facsimile-viewer.fullscreen {
+    background: var(--bg);
+}

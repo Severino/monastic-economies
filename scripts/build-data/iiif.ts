@@ -14,7 +14,21 @@ export interface Canvas {
     image?: string
     /** small preview image from the manifest (canvas/@thumbnail), if any */
     thumb?: string
+    /** never shown as half of a double page (behavior / viewingHint "non-paged" or "facing-pages") */
+    single?: boolean
 }
+
+const hints = (v: Json): string[] => (Array.isArray(v) ? v : v ? [v] : []).map(String)
+const isSingle = (c: Json) =>
+    [...hints(c?.behavior), ...hints(c?.viewingHint)].some((h) => h === "non-paged" || h === "facing-pages")
+
+/** the manifest says its pages are double pages (v3 behavior / v2 viewingHint "paged") */
+export const isPaged = (manifest: Json): boolean =>
+    [
+        ...hints(manifest?.behavior),
+        ...hints(manifest?.viewingHint),
+        ...hints(first(manifest?.sequences)?.viewingHint),
+    ].includes("paged")
 
 type Json = any // manifests are loosely typed; read defensively
 
@@ -50,6 +64,7 @@ export function canvases(manifest: Json): Canvas[] {
                 id: idOf(c) ?? "",
                 label: labelOf(c.label),
                 thumb: idOf(first(c.thumbnail)),
+                single: isSingle(c) || undefined,
                 ...fromBody(first(first(c.items)?.items)?.body),
             }))
     }
@@ -58,6 +73,7 @@ export function canvases(manifest: Json): Canvas[] {
         id: idOf(c) ?? "",
         label: labelOf(c.label),
         thumb: idOf(first(c.thumbnail)),
+        single: isSingle(c) || undefined,
         ...fromBody(first(c.images)?.resource),
     }))
 }

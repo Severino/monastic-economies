@@ -37,7 +37,7 @@ import type {
     FacsimilePage,
 } from "../../shared/types"
 import { parseCharter } from "./charter"
-import { canvases, loadManifest, normLabel, shortLabel, type Canvas } from "./iiif"
+import { canvases, isPaged, loadManifest, normLabel, shortLabel, type Canvas } from "./iiif"
 import { createHash } from "node:crypto"
 import { emptyIndices, readIndices } from "./indices"
 import { attr, descendants, parseXml, type El } from "./tei"
@@ -310,6 +310,7 @@ function personNetwork(): PersonNetwork {
 // themselves get the one of their canvas (surface/@sameAs, else matched by label).
 const IIIF_CACHE = join(DATA, "iiif-cache")
 const manifests = new Map<string, Promise<Canvas[] | null>>()
+const pagedManifests = new Set<string>()
 const manifestKey = (ref: string, file: string) => (/^https?:/i.test(ref) ? ref : resolve(ROOT, dirname(file), ref))
 const charterManifest = new Map<CharterId, string>() // charter -> manifest key
 function manifestCanvases(ref: string, file: string): Promise<Canvas[] | null> {
@@ -319,6 +320,7 @@ function manifestCanvases(ref: string, file: string): Promise<Canvas[] | null> {
         loaded = loadManifest(key, IIIF_CACHE).then(({ manifest, note, error }) => {
             if (note) issues.push({ level: "warning", file, message: `IIIF manifest ${ref} ${note}` })
             if (error) issues.push({ level: "warning", file, message: `IIIF manifest ${ref} ${error}` })
+            if (manifest && isPaged(manifest)) pagedManifests.add(key)
             return manifest ? canvases(manifest) : null
         })
         manifests.set(key, loaded)
@@ -377,9 +379,10 @@ for (const [key, loaded] of manifests) {
         // the manifest's own thumbnail, else a small rendition from the image service
         const thumb = canvas.thumb ?? (canvas.service ? `${canvas.service}/full/,160/0/default.jpg` : canvas.image)
         if (thumb) page.thumb = thumb
+        if (canvas.single) page.single = true
         return page
     })
-    facsimiles.set(fileKey, { pages })
+    facsimiles.set(fileKey, pagedManifests.has(key) ? { paged: true, pages } : { pages })
     for (const c of users) {
         c.facsimile = fileKey
         // every page of the manuscript without a transcription in this charter is listed in the

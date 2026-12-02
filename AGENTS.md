@@ -116,6 +116,11 @@ UI language: **English**.
   images need no CORS): wheel/pinch zooms at the pointer, drag pans; own Lucide controls top right (zoom out, slider,
   zoom in, percentage, fit page) instead of OpenSeadragon's image buttons. On touch devices `cooperativeGestures`
   is on (one finger scrolls the page, two fingers zoom). A page shown whole stays whole when the pane resizes.
+- After the zoom controls: **double pages** toggle (stored in `localStorage`, `monastic-economies:facsimile-double`;
+  without a stored choice on when the manifest says `behavior`/`viewingHint` "paged") and **full screen** (Fullscreen
+  API on the whole viewer incl. pager; hidden where unsupported, e.g. iPhone). Pairs: verso + next recto (`2v`|`3r`)
+  when labels are folios, else the IIIF "paged" layout (first page alone, then pairs); canvases marked "non-paged" or
+  "facing-pages" stand alone. Both pages open side by side in one OpenSeadragon view; previous/next move by spread.
 - Pages: the charter's own, or, when they come from a IIIF manifest, **every page of the manuscript**
   (`public/data/facsimiles/<key>.json`, written by the build with the charters on each page, fetched in the browser
   like `network.json`; `charter.facsimile` is the key). The pager at the bottom shows page previews (manifest
