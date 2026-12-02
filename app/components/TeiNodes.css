@@ -4,20 +4,37 @@
  * All classes start with tei- or rend-.
  */
 
+/* This was implemented by us */
+.tei-container {
+    white-space: nowrap !important;
+    overflow-x: auto;
+    margin-top: var(--space-3);
+    margin-bottom: var(--space-3);
+
+}
+
+.tei-notes {
+    white-space: normal;
+}
+
 .tei-div {
     display: inline !important;
     margin-bottom: var(--space-4);
+    white-space: nowrap !important;
+
 }
 
 .tei-ab {
     display: inline !important;
     margin-bottom: 0.6rem;
-}
+    white-space: nowrap !important;
+}*/
 
 .tei-head {
+    white-space: nowrap !important;
     font-weight: var(--font-weight-bold);
     margin-bottom: 0.6rem;
-}
+} 
 
 .tei-lineno {
     display: inline-block;
