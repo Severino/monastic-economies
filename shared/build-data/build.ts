@@ -28,6 +28,7 @@ import type {
 import type { SearchDoc } from "../search"
 import { BibleLookup, hasBibleRefs, markBibleRefs, parseBible } from "./bible"
 import { parseCharter } from "./charter"
+import { CharterRefResolver } from "./charter-refs"
 import { canvases, isPaged, normLabel, shortLabel, type Canvas } from "./iiif"
 import { emptyIndices, readIndices } from "./indices"
 import { basename, dirname, join } from "./paths"
@@ -266,6 +267,32 @@ export async function buildData(io: BuildIO): Promise<BuildResult> {
                 issues.push({ level: "warning", file: "-", message: `${e.id}: ${message}` }),
             )
     }
+
+    // ---- 2c. references to other charters -------------------------------------------------
+    // <ref type="charter" target="012.xml">: the charter is stored on the node (charter-refs.ts),
+    // the referring charters on the charter referred to (referencedBy).
+    const refs = new CharterRefResolver({
+        byId: charterFiles,
+        info: new Map(charters.map((c) => [c.id, { id: c.id, title: c.title, date: c.date }])),
+    })
+    const byId = new Map(charters.map((c) => [c.id, c]))
+    for (const c of charters) {
+        const file = charterFiles.get(c.id) ?? c.id
+        const from = { file, collection: c.collection }
+        const issue = (message: string) => issues.push({ level: "warning", file: show(file), message })
+        const ids = charterTrees(c).flatMap((t) => refs.mark(t, from, issue))
+        if (!ids.length) continue
+        c.charterRefs = ids.length
+        for (const id of new Set(ids)) {
+            const target = byId.get(id)
+            if (!target || id === c.id) continue
+            ;(target.referencedBy ??= []).push({ id: c.id, title: c.title, date: c.date })
+        }
+    }
+    for (const e of entityNotes)
+        refs.mark(e.note, { file: "", collection: "" }, (message) =>
+            issues.push({ level: "warning", file: "-", message: `${e.id}: ${message}` }),
+        )
 
     // ---- 3. resolve mentions, back references -------------------------------------
     const kindOf = (ref: string): EntityKind =>

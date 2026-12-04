@@ -71,6 +71,10 @@ provide(
     color: inherit;
 }
 
+.off-charter :deep(.tei-charter-ref) {
+    color: inherit;
+}
+
 .off-action :deep(.tei-action:not(.is-hover):not(.is-current)) {
     background: none;
 }

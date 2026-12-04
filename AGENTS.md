@@ -69,6 +69,11 @@ UI language: **English**.
   Abbreviations resolve to the one book whose name starts with them (dots, spaces, case ignored; `I Cor.` = `1 Cor.`;
   exact name first; a few aliases such as `Mt`, `Jn`, `Phil`); ambiguous ones (`Jud.` = Judges/Jude) are reported.
   Forms: `3:4`, `3,4`, `3:4-6`, `3:4,7`, `3:31-4:2`, `23` (chapter), lists with `;`. Unresolved refs are warnings.
+- Charter references: `<ref type="charter" target="012.xml">` (`target` = the other charter's XML file, relative to
+  the referring one, e.g. `../farfa/012.xml`; a charter id such as `fulda-012` works too). The build
+  (`shared/build-data/charter-refs.ts`) resolves the path, else the file name in the same collection, else a file name
+  unique across collections, and stores `{ id, title, date }` on the node (`TeiNode.l`); the charter referred to gets
+  `referencedBy`. Unresolved or ambiguous targets stay plain text and are warnings. Examples: `fixtures/xml/fulda/002.xml`, `003.xml`.
 - When real data shows a structure the fixtures don't cover, add a pseudonymized example to `fixtures/`.
   The pseudonymize tool keeps structure, IDs and enumerated attributes and replaces all words.
 
@@ -127,6 +132,8 @@ UI language: **English**.
 - Bible references are coloured `--bible`; a click (Enter/Space) opens the verses in a popup over the reference
   (`BibleRef.vue`, teleported to `body`, closes on Escape or outside click). The legend shows "Bible" only for
   charters that have references (`charter.bibleRefs`).
+- References to other charters are links in `--charter-ref` (title and date on hover); the legend shows "Charters"
+  only for charters that have them (`charter.charterRefs`). The footer lists "Referenced in" (`charter.referencedBy`).
 - Below the transcript a footer shows manuscript (`msIdentifier`), `respStmt`, `funder` and `publicationStmt`.
 - Legend toggles highlighting per category; "Line breaks", "Glossary" and "Source" are toggle buttons
   (coloured when on, grey when off). Glossary and Source (all `sourceDesc` fields: summary, charter, manuscript,

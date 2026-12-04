@@ -19,7 +19,16 @@ export type TeiNode =
           c?: TeiNode[]
           /** Bible reference (<ref type="biblical" cRef>): the verses, looked up by the build */
           b?: BiblePassage
+          /** reference to another charter (<ref type="charter" target="012.xml">), resolved by the build */
+          l?: CharterRef
       }
+
+/** The charter a <ref type="charter"> points to, with what its link shows on hover */
+export interface CharterRef {
+    id: CharterId
+    title: string
+    date: DateSpec
+}
 
 /** Verses of a Bible reference, e.g. "Romans 3:4–6" */
 export interface BiblePassage {
@@ -134,6 +143,10 @@ export interface Charter {
     actions: Action[]
     /** number of Bible references (<ref type="biblical">) in the text and notes */
     bibleRefs?: number
+    /** number of references to other charters (<ref type="charter">) in the text and notes */
+    charterRefs?: number
+    /** charters whose text refers to this one */
+    referencedBy?: CharterRef[]
     plainText: string
 }
 

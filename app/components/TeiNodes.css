@@ -144,6 +144,17 @@
     font-weight: var(--font-weight-bold);
 }
 
+/* reference to another charter (<ref type="charter">) */
+.tei-charter-ref {
+    color: var(--charter-ref);
+    text-decoration: none;
+    border-radius: var(--radius-xs);
+}
+
+.tei-charter-ref:hover {
+    background: color-mix(in srgb, var(--charter-ref) 12%, transparent);
+}
+
 a.tei-entity:hover {
     background: color-mix(in srgb, currentColor 12%, transparent);
     border-radius: var(--radius-xs);

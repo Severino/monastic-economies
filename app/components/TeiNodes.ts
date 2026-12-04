@@ -9,6 +9,7 @@
 import { defineComponent, h, inject, type InjectionKey, type PropType, type VNodeChild } from "vue"
 import { NuxtLink } from "#components"
 import type { EntityKind, TeiNode } from "#shared/types"
+import { formatDate } from "~/composables/useData"
 import BibleRef from "./BibleRef.vue"
 import "./TeiNodes.css"
 
@@ -86,6 +87,11 @@ const TeiNodes = defineComponent({
             const a = n.a ?? {}
             // Bible reference with its verses (looked up by the build): popup on click
             if (n.b) return h(BibleRef, { passage: n.b }, () => kids(n))
+            // reference to another charter (resolved by the build): link to its page
+            if (n.l) {
+                const title = [n.l.title || n.l.id, formatDate(n.l.date)].filter(Boolean).join(" · ")
+                return h(NuxtLink, { to: `/charters/${n.l.id}`, class: "tei-charter-ref", title }, () => kids(n))
+            }
             switch (n.t) {
                 case "lb":
                     if (!ctx.lines) return a.break === "no" ? null : " "
