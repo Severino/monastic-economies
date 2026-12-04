@@ -246,12 +246,4 @@ onBeforeUnmount(() => map?.remove())
 :root[data-theme="dark"] .maplibregl-ctrl-scale {
     filter: invert(0.9) hue-rotate(180deg);
 }
-
-@media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .maplibregl-ctrl-group,
-    :root:not([data-theme="light"]) .maplibregl-ctrl-attrib,
-    :root:not([data-theme="light"]) .maplibregl-ctrl-scale {
-        filter: invert(0.9) hue-rotate(180deg);
-    }
-}
 </style>

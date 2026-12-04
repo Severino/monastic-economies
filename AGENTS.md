@@ -139,10 +139,10 @@ UI language: **English**.
   "fol. X is not part of this charter", links the charters on that page and offers "Back to fol. …".
 - Choose-one controls (view switch, steps, sex filter) use `RadioGroup.vue` (segmented `view-switch` look,
   `role="radiogroup"`, arrow keys move the selection).
-- Colours are CSS custom properties on `:root`; reuse them. Dark theme: follows the system by default; the
-  theme toggle (right side of the nav bar) sets `data-theme` on `<html>` and stores it in `localStorage`
-  (`monastic-economies:theme`). An inline script in `nuxt.config.ts` applies the stored choice before the first
-  paint. Define new colour tokens for both themes (system-dark media query and `[data-theme="dark"]`).
+- Colours are CSS custom properties on `:root`; reuse them. Theme: **light by default**, the system setting is
+  ignored (Sev's choice); the theme toggle (right side of the nav bar) shows the current theme (sun = light, moon =
+  dark), sets `data-theme` on `<html>` and stores it in `localStorage` (`monastic-economies:theme`). An inline script in `nuxt.config.ts` applies the stored choice before the first
+  paint. Define new colour tokens for both themes (`:root` and `[data-theme="dark"]`).
 
 ## Map
 

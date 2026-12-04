@@ -48,7 +48,6 @@ export function usePersonSigma(container: Ref<HTMLElement | undefined>, on: Pers
     let rendering: typeof import("sigma/rendering") | undefined
     let current: { graph: Graph; bbox: { x: [number, number]; y: [number, number] } } | undefined
     let observer: MutationObserver | undefined
-    let media: MediaQueryList | undefined
 
     // ---- colours from the CSS tokens ------------------------------------------------
     const palette = {
@@ -308,12 +307,9 @@ export function usePersonSigma(container: Ref<HTMLElement | undefined>, on: Pers
     onMounted(() => {
         observer = new MutationObserver(onThemeChange)
         observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] })
-        media = window.matchMedia("(prefers-color-scheme: dark)")
-        media.addEventListener("change", onThemeChange)
     })
     onBeforeUnmount(() => {
         observer?.disconnect()
-        media?.removeEventListener("change", onThemeChange)
         sigma?.kill()
         sigma = undefined
     })
