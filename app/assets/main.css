@@ -12,6 +12,8 @@
     --place: #2e7d4f;
     --org: #7b4bb3;
     --unresolved: #9a9a9a;
+    /* Bible references (<ref type="biblical">) */
+    --bible: #a3324f;
     --action-bg: #ecebe7;
     --hl: #ffe98a;
     --hl-strong: #ffd84a;
@@ -72,6 +74,7 @@
     --person: #7fb2f0;
     --place: #79c99a;
     --org: #c4a3ee;
+    --bible: #ec8fa6;
     --action-bg: #2d2b27;
     --hl: #5c4c12;
     --hl-strong: #7a6414;

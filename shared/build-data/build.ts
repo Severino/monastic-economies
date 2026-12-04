@@ -26,6 +26,7 @@ import type {
     PersonNetwork,
 } from "../types"
 import type { SearchDoc } from "../search"
+import { BibleLookup, hasBibleRefs, markBibleRefs, parseBible } from "./bible"
 import { parseCharter } from "./charter"
 import { canvases, isPaged, normLabel, shortLabel, type Canvas } from "./iiif"
 import { emptyIndices, readIndices } from "./indices"
@@ -45,6 +46,8 @@ export interface BuildIO {
         get(key: string): Promise<string | undefined>
         set(key: string, text: string): Promise<void>
     }
+    /** the Bible text for verse lookups (assets/bible.txt), used when the data folder has no bible.txt */
+    bible?(): Promise<string | undefined>
     /** how a data path appears in messages and in charter.file (default: as it is) */
     show?(path: string): string
     /** progress messages */
@@ -213,6 +216,56 @@ export async function buildData(io: BuildIO): Promise<BuildResult> {
             file: "-",
             message: `index files contain no <person> elements: ${[...indexFiles].map(show).join(", ")}`,
         })
+
+    // ---- 2b. Bible references ---------------------------------------------------------
+    // <ref type="biblical" cRef="Rom. 3:4">: the verses are stored on the node (bible.ts).
+    // The Bible is bible.txt in the data folder, else the one that comes with the site.
+    const charterTrees = (c: Charter) => [
+        c.body,
+        ...Object.values(c.notes),
+        c.summary,
+        c.physDesc.script,
+        ...(c.physDesc.decoration ?? []).map((d) => d.note),
+        c.physDesc.additions,
+        c.edition.publication,
+    ]
+    const entityNotes = [...idx.persons.values(), ...idx.places.values()]
+    if (charters.some((c) => charterTrees(c).some(hasBibleRefs)) || entityNotes.some((e) => hasBibleRefs(e.note))) {
+        let text: string | undefined
+        let source = "bible.txt"
+        try {
+            if (await io.exists("bible.txt")) text = decodeXml(await io.read("bible.txt"))
+            else {
+                text = await io.bible?.()
+                source = "assets/bible.txt"
+            }
+        } catch (e) {
+            issues.push({
+                level: "error",
+                file: show(source),
+                message: `cannot read the Bible: ${(e as Error).message}`,
+            })
+        }
+        const bible = text ? parseBible(text) : undefined
+        if (text && !bible?.books.length)
+            issues.push({
+                level: "error",
+                file: show(source),
+                message: 'no verses found (expected lines "Book 1:1 text")',
+            })
+        else if (!text) issues.push({ level: "error", file: "-", message: "Bible references found, but no bible.txt" })
+        const lookup = bible?.books.length ? new BibleLookup(bible) : undefined
+        for (const c of charters) {
+            const issue = (message: string) =>
+                issues.push({ level: "warning", file: show(charterFiles.get(c.id) ?? c.id), message })
+            const n = charterTrees(c).reduce((sum, t) => sum + markBibleRefs(t, lookup, issue), 0)
+            if (n) c.bibleRefs = n
+        }
+        for (const e of entityNotes)
+            markBibleRefs(e.note, lookup, (message) =>
+                issues.push({ level: "warning", file: "-", message: `${e.id}: ${message}` }),
+            )
+    }
 
     // ---- 3. resolve mentions, back references -------------------------------------
     const kindOf = (ref: string): EntityKind =>

@@ -53,6 +53,8 @@ export async function importFolder(source: string, progress: (message: string) =
             get: async (key) => (await invoke<string | null>("cache_get", { key })) ?? undefined,
             set: (key, text) => invoke("cache_set", { key, text }),
         },
+        // the Bible that comes with the app, loaded only when the data has Bible references
+        bible: async () => (await import("~~/assets/bible.txt?raw")).default,
         progress,
     }
     if (!(await io.list("xml")).some((e) => e.dir))

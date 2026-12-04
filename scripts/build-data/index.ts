@@ -46,6 +46,7 @@ const io: BuildIO = {
             writeFileSync(join(IIIF_CACHE, key), text)
         },
     },
+    bible: () => readFile(join(ROOT, "assets", "bible.txt"), "utf8"),
     show: (path) => relative(ROOT, abs(path)).split("\\").join("/"),
 }
 
