@@ -67,6 +67,10 @@ provide(
     font-weight: inherit;
 }
 
+.off-bible :deep(.tei-bible:not([aria-expanded="true"])) {
+    color: inherit;
+}
+
 .off-action :deep(.tei-action:not(.is-hover):not(.is-current)) {
     background: none;
 }

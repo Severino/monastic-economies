@@ -62,6 +62,13 @@ UI language: **English**.
   (`fol. 3r`, `[3r]` = `3r`). Manifest URLs are fetched on every build and cached in `<data>/iiif-cache/`; when the fetch
   fails the cached copy is used (warning). Unknown canvases are warnings. Examples: `fixtures/xml/fulda/002.xml`
   (first form) and `001.xml` (second form), both with `fixtures/iiif/pu424-manifest.json`.
+- Bible references: `<ref type="biblical" cRef="Rom. 3:4">` (`cRef` = the reference; without it the element's text).
+  The build (`shared/build-data/bible.ts`) looks the verses up in `bible.txt` in the data folder, else the bundled
+  `assets/bible.txt` (KJV; one verse per line, `Book C:V<tab>text`, first header line = version), and stores them on
+  the node (`TeiNode.b`), so the site never loads the whole Bible (the desktop app imports it lazily as `?raw`).
+  Abbreviations resolve to the one book whose name starts with them (dots, spaces, case ignored; `I Cor.` = `1 Cor.`;
+  exact name first; a few aliases such as `Mt`, `Jn`, `Phil`); ambiguous ones (`Jud.` = Judges/Jude) are reported.
+  Forms: `3:4`, `3,4`, `3:4-6`, `3:4,7`, `3:31-4:2`, `23` (chapter), lists with `;`. Unresolved refs are warnings.
 - When real data shows a structure the fixtures don't cover, add a pseudonymized example to `fixtures/`.
   The pseudonymize tool keeps structure, IDs and enumerated attributes and replaces all words.
 
@@ -117,6 +124,9 @@ UI language: **English**.
   sync. The header then says "fol. X has no transcription in this charter" (links other charters on that page).
 - Header is sticky. First row: collection and charter number left; manuscript shelfmark, date, folios and language
   right, each as a Lucide icon + plain text (no badge styling; language uppercase).
+- Bible references are coloured `--bible`; a click (Enter/Space) opens the verses in a popup over the reference
+  (`BibleRef.vue`, teleported to `body`, closes on Escape or outside click). The legend shows "Bible" only for
+  charters that have references (`charter.bibleRefs`).
 - Below the transcript a footer shows manuscript (`msIdentifier`), `respStmt`, `funder` and `publicationStmt`.
 - Legend toggles highlighting per category; "Line breaks", "Glossary" and "Source" are toggle buttons
   (coloured when on, grey when off). Glossary and Source (all `sourceDesc` fields: summary, charter, manuscript,

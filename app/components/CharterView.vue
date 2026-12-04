@@ -106,7 +106,7 @@
                 </div>
                 <div class="legend" role="group" aria-label="Highlighting">
                     <button
-                        v-for="l in LEGEND"
+                        v-for="l in legend"
                         :key="l.key"
                         type="button"
                         class="legend-item"
@@ -232,6 +232,7 @@ const { data: persons } = await usePersons()
 const { data: places } = await usePlaces()
 const { data: orgs } = await useOrgs()
 const { toggle, isOn } = useLegend()
+const legend = computed(() => LEGEND.filter((l) => l.key !== "bible" || charter.value?.bibleRefs))
 
 const route = useRoute()
 const router = useRouter()
@@ -610,6 +611,10 @@ const entities = computed(() => {
 
 .legend-org .swatch {
     background: var(--org);
+}
+
+.legend-bible .swatch {
+    background: var(--bible);
 }
 
 .legend-action .swatch {

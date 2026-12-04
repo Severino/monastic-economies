@@ -4,6 +4,8 @@ export const LEGEND = [
     { key: "place", label: "Places" },
     { key: "org", label: "Organisations" },
     { key: "action", label: "Actions" },
+    // shown only for charters with Bible references
+    { key: "bible", label: "Bible" },
 ] as const
 export type LegendKey = (typeof LEGEND)[number]["key"]
 

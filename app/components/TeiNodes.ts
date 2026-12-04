@@ -9,6 +9,7 @@
 import { defineComponent, h, inject, type InjectionKey, type PropType, type VNodeChild } from "vue"
 import { NuxtLink } from "#components"
 import type { EntityKind, TeiNode } from "#shared/types"
+import BibleRef from "./BibleRef.vue"
 import "./TeiNodes.css"
 
 export interface TeiContext {
@@ -83,6 +84,8 @@ const TeiNodes = defineComponent({
         function render(n: TeiNode, i = 0, siblings: TeiNode[] = []): VNodeChild {
             if (typeof n === "string") return n
             const a = n.a ?? {}
+            // Bible reference with its verses (looked up by the build): popup on click
+            if (n.b) return h(BibleRef, { passage: n.b }, () => kids(n))
             switch (n.t) {
                 case "lb":
                     if (!ctx.lines) return a.break === "no" ? null : " "

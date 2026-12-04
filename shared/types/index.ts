@@ -17,7 +17,19 @@ export type TeiNode =
           t: string // local element name: div, ab, head, rs, lb, pb, add, del, …
           a?: Record<string, string> // attributes; ref/facs/corresp are normalised (no '#')
           c?: TeiNode[]
+          /** Bible reference (<ref type="biblical" cRef>): the verses, looked up by the build */
+          b?: BiblePassage
       }
+
+/** Verses of a Bible reference, e.g. "Romans 3:4–6" */
+export interface BiblePassage {
+    /** the reference with the full book name */
+    ref: string
+    /** the Bible version, from the first line of bible.txt (e.g. "KJV") */
+    version: string
+    /** n = "chapter:verse"; a reference may list verses of several books */
+    verses: { book: string; n: string; text: string }[]
+}
 
 export interface PageRef {
     id: string // surface xml:id, e.g. "f-2v"
@@ -120,6 +132,8 @@ export interface Charter {
     notes: Record<string, TeiNode[]>
     mentions: Mention[]
     actions: Action[]
+    /** number of Bible references (<ref type="biblical">) in the text and notes */
+    bibleRefs?: number
     plainText: string
 }
 
