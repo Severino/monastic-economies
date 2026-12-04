@@ -78,7 +78,7 @@ watch(
 // ---- text search (client only; data loaded lazily) ---------------------------
 const docs = shallowRef<SearchDoc[] | null>(null)
 onMounted(async () => {
-    docs.value = await $fetch<SearchDoc[]>("/data/search.json")
+    docs.value = await $fetch<SearchDoc[]>(dataUrl("search.json"))
 })
 const texts = computed(() => Object.fromEntries((docs.value ?? []).map((d) => [d.id, d.text])))
 

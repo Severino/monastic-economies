@@ -8,7 +8,7 @@ index_ until the real index file (`fulda-indices.xml`) is available.
 
 ## Stack
 
-- **Build step** (`scripts/build-data`, TypeScript + `@xmldom/xmldom`): TEI XML → JSON in `public/data`
+- **Build step** (`shared/build-data`, TypeScript + `@xmldom/xmldom`; Node entry `scripts/build-data`): TEI XML → JSON in `public/data`
 - **Nuxt 4**, fully prerendered with `nuxt generate`, deployable to any static host (Apache config in `public/.htaccess`)
 - Text search: plain substring scan (`shared/search.ts`), planned: **MapLibre** (map), **sigma.js** (person network)
 
@@ -22,6 +22,32 @@ npm run generate          # static site from ./data into .output/public
 npm run generate:sample   # same with the sample data
 npm run preview           # serves .output/public
 ```
+
+## Desktop app
+
+The same site as a desktop app (Tauri 2, `src-tauri/`), for use without a web server. It needs
+internet access for map tiles and IIIF images. The data is not built in: on first start the app asks
+for the data folder (the layout below), runs the data build on it inside the app and keeps the
+result, including the facsimile images, in its own data folder. "Data" in the menu shows the
+build report and imports again (same folder or another one).
+
+Installers for Windows (`.exe`, `.msi`) and macOS (`.dmg`, Apple silicon and Intel) are built by
+GitHub Actions (`.github/workflows/desktop.yml`, run it from the Actions tab or push to `main`); they
+are attached to the run as artifacts. They are **unsigned**: Windows SmartScreen asks once ("More info" →
+"Run anyway"); on macOS open the app with right-click → Open, or run
+`xattr -dr com.apple.quarantine "/Applications/Monastic Economies.app"` if it says the app is damaged.
+
+Local builds need Rust and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/):
+
+```bash
+npm run desktop:dev       # app window with nuxt dev
+npm run desktop:build     # installer for this OS in src-tauri/target/release/bundle
+```
+
+How it works: Nuxt is built as a single-page app (`ssr: false`, set when the Tauri CLI runs Nuxt, or
+with `DESKTOP=1`). `app/desktop/` holds the import page; the build in `shared/build-data` runs in the
+webview, reading the folder through Rust commands (`src-tauri/src/lib.rs`), which save the output and
+serve it to the page under the `site` protocol (`app/utils/site.ts`).
 
 ## Data
 

@@ -1,7 +1,12 @@
 import type { CatalogEntry, Charter, Org, Person, Place } from "#shared/types"
 
-/** All data comes from static JSON produced by `npm run data`. */
-const get = <T>(path: string) => $fetch<T>(`/api/data/${path}`)
+/**
+ * All data comes from static JSON produced by the data build. On the website it is read
+ * through /api/data while prerendering (pages then use the payloads); in the desktop app
+ * it is fetched from the imported data.
+ */
+export const fetchData = <T>(path: string) => $fetch<T>(isDesktop ? dataUrl(path) : `/api/data/${path}`)
+const get = fetchData
 
 export const useCatalog = () => useAsyncData("catalog", () => get<CatalogEntry[]>("catalog.json"))
 

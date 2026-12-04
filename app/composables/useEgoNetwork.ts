@@ -31,7 +31,7 @@ export function useEgoNetwork(id: MaybeRefOrGetter<string>) {
         `ego-${toValue(id)}`,
         async () => {
             const self = toValue(id)
-            const rel = await $fetch<RelationsFile>("/api/data/relations.json")
+            const rel = await fetchData<RelationsFile>("relations.json")
             const isPerson = (p: Id) => !persons.value || !!persons.value[p]
             const byId = new Map<Id, EgoNeighbor>()
             const neighbor = (p: Id) => {

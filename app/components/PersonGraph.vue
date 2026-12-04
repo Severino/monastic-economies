@@ -98,7 +98,7 @@ interface Link {
 }
 let network: Promise<Map<string, Map<string, Link>>> | undefined
 function loadNetwork() {
-    network ??= $fetch<PersonNetwork>("/data/network.json").then((net) => {
+    network ??= $fetch<PersonNetwork>(dataUrl("network.json")).then((net) => {
         const adj = new Map<string, Map<string, Link>>()
         const link = (a: string, b: string) => {
             if (!adj.has(a)) adj.set(a, new Map())

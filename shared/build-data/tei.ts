@@ -1,6 +1,6 @@
 // Small DOM helpers for TEI documents parsed with @xmldom/xmldom.
 import { DOMParser } from "@xmldom/xmldom"
-import type { TeiNode } from "../../shared/types"
+import type { TeiNode } from "../types"
 
 export const TEI_NS = "http://www.tei-c.org/ns/1.0"
 

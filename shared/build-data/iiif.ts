@@ -1,9 +1,6 @@
 // IIIF Presentation manifests (v2 and v3): read the canvases (pages) with their
 // labels and image services, so a TEI <surface> can point at a canvas instead of
 // naming an image service itself.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
-import { createHash } from "node:crypto"
-import { join } from "node:path"
 
 export interface Canvas {
     id: string
@@ -92,38 +89,3 @@ export const normLabel = (s: string) =>
         .toLowerCase()
         .replace(/^\s*(fol(io)?|f)\.?\s*/, "")
         .replace(/[\s.[\]()]/g, "")
-
-/**
- * Loads a manifest: a local file, or a URL fetched on every build and cached in
- * `cacheDir`, so builds still work offline (the cached copy is used when the fetch fails).
- */
-export async function loadManifest(
-    ref: string,
-    cacheDir: string,
-): Promise<{ manifest?: Json; note?: string; error?: string }> {
-    if (!/^https?:/i.test(ref)) {
-        if (!existsSync(ref)) return { error: `not found` }
-        try {
-            return { manifest: JSON.parse(readFileSync(ref, "utf8")) }
-        } catch (e) {
-            return { error: `not valid JSON (${(e as Error).message})` }
-        }
-    }
-    const cache = join(cacheDir, createHash("sha1").update(ref).digest("hex").slice(0, 16) + ".json")
-    try {
-        const res = await fetch(ref, { signal: AbortSignal.timeout(20000), headers: { accept: "application/json" } })
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
-        const text = await res.text()
-        const manifest = JSON.parse(text)
-        mkdirSync(cacheDir, { recursive: true })
-        writeFileSync(cache, text)
-        return { manifest }
-    } catch (e) {
-        const reason = (e as Error).message
-        if (!existsSync(cache)) return { error: `could not be fetched (${reason})` }
-        return {
-            manifest: JSON.parse(readFileSync(cache, "utf8")),
-            note: `could not be fetched (${reason}), used the cached copy`,
-        }
-    }
-}

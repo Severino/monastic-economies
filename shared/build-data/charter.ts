@@ -1,4 +1,4 @@
-import type { Action, Charter, Mention, PageRef, TeiNode } from "../../shared/types"
+import type { Action, Charter, Mention, PageRef, TeiNode } from "../types"
 import {
     attr,
     child,

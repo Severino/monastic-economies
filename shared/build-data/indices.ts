@@ -1,4 +1,4 @@
-import type { Org, Person, Place, Relation } from "../../shared/types"
+import type { Org, Person, Place, Relation } from "../types"
 import {
     attr,
     child,

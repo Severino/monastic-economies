@@ -6,3 +6,5 @@ data
 fixtures
 schema
 package-lock.json
+src-tauri/target
+src-tauri/gen

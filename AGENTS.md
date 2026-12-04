@@ -13,8 +13,17 @@ UI language: **English**.
 
 - **Static only.** No database, no application server. `nuxt generate` prerenders every page;
   the output (`.output/public`) is served by **Apache** (`public/.htaccess`).
-- **Build-time XML processing in TypeScript** (`scripts/build-data`, `@xmldom/xmldom`).
-  No SaxonJS/XSLT. TEI → JSON in `public/data`, then Nuxt renders from that JSON.
+- **Build-time XML processing in TypeScript** (`shared/build-data`, `@xmldom/xmldom`).
+  No SaxonJS/XSLT. TEI → JSON in `public/data`, then Nuxt renders from that JSON. The build core has no Node
+  imports: file access goes through `BuildIO` with `/`-separated paths relative to the data folder, so the same
+  code runs in Node (`scripts/build-data/index.ts`) and in the desktop app.
+- **Desktop app** (Tauri 2, `src-tauri/`) for use without a web server: the site as a single-page app
+  (`ssr: false` when the Tauri CLI runs Nuxt or `DESKTOP=1`; `isDesktop` in code). The user imports a data folder
+  (`/import`, `app/desktop/`, only in the app): the build runs in the webview, Rust (`src-tauri/src/lib.rs`) reads the
+  folder, saves JSON and copied images in the app data folder and serves them under the `site` protocol
+  (`dataUrl()`, `desktopImageBase()` in `app/utils/site.ts`). Fetch data through `fetchData()` / `dataUrl()`, never
+  a hard-coded `/data/` or `/api/data/`. Links to other sites open in the system browser. Unsigned Windows and macOS
+  installers come from `.github/workflows/desktop.yml` (workflow artifacts).
 - **Nuxt 4 / Vue 3.** Icons: **Lucide** (`lucide-vue-next`, slim strokes: `.lucide { stroke-width: 1.5 }`; no other icon sets, no inline SVG icons). Search: plain substring scan in `shared/search.ts` (no search library; see Search). Map: **MapLibre** (planned). Person network: **sigma.js 4** (+ graphology, layout with **d3-force**), loaded client-only.
 - During prerendering, data is read through `server/api/data/[...path]` (Nitro server assets);
   in the browser, pages use the prerendered payloads. Only the search data (`search.json`), the person network for the graph (`network.json`) and the page lists of whole manuscripts (`facsimiles/*.json`) are fetched from `/data/`.
@@ -48,7 +57,7 @@ UI language: **English**.
 - IIIF manifests (Presentation API v2/v3, URL or a path relative to the charter file), two forms:
   `facsimile/@sameAs` = manifest with `surface/@sameAs` = canvas id (optional); or, without a manifest on `facsimile`,
   `surface/@sameAs` = manifest. A surface without `xml:id` (or no surface at all under a `facsimile` with a manifest)
-  stands for every page break of the charter: one page per `pb/@n` (id `f-<n>`). The build (`scripts/build-data/iiif.ts`) gives each page without its own IIIF graphic the
+  stands for every page break of the charter: one page per `pb/@n` (id `f-<n>`). The build (`shared/build-data/iiif.ts`) gives each page without its own IIIF graphic the
   image service of its canvas: by canvas id, else the canvas whose label matches the page label
   (`fol. 3r`, `[3r]` = `3r`). Manifest URLs are fetched on every build and cached in `<data>/iiif-cache/`; when the fetch
   fails the cached copy is used (warning). Unknown canvases are warnings. Examples: `fixtures/xml/fulda/002.xml`
@@ -130,10 +139,12 @@ UI language: **English**.
   "fol. X is not part of this charter", links the charters on that page and offers "Back to fol. …".
 - Choose-one controls (view switch, steps, sex filter) use `RadioGroup.vue` (segmented `view-switch` look,
   `role="radiogroup"`, arrow keys move the selection).
-- Colours are CSS custom properties on `:root`; reuse them. Dark theme: follows the system by default; the
-  theme toggle (right side of the nav bar) sets `data-theme` on `<html>` and stores it in `localStorage`
-  (`monastic-economies:theme`). An inline script in `nuxt.config.ts` applies the stored choice before the first
-  paint. Define new colour tokens for both themes (system-dark media query and `[data-theme="dark"]`).
+- Colours are CSS custom properties on `:root`; reuse them. Theme: **one** set of colours for light (`:root`) and
+  one for dark (`[data-theme="dark"]`), no `prefers-color-scheme` in CSS. `data-theme` on `<html>` is always set by
+  JavaScript: an inline script in `nuxt.config.ts` sets it before the first paint from the stored choice
+  (`localStorage`, `monastic-economies:theme`), else from the system setting; without a stored choice it follows system
+  changes. The theme toggle (right side of the nav bar) shows the current theme (sun = light, moon = dark); a click
+  switches and stores the choice. Define new colour tokens for both themes; read the theme via `useDarkTheme`.
 
 ## Map
 
