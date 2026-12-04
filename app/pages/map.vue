@@ -90,7 +90,7 @@ const LEGEND = [
 ]
 </script>
 
-<style>
+<style scoped>
 .map-page {
     position: relative;
     height: calc(100dvh - var(--header-h));
@@ -104,21 +104,21 @@ const LEGEND = [
 
 .map-panel {
     position: absolute;
-    top: 0.75rem;
-    left: 0.75rem;
+    top: var(--space-3);
+    left: var(--space-3);
     bottom: 2.5rem;
     width: min(26rem, calc(100% - 1.5rem));
     overflow-y: auto;
-    padding: 1rem 1.25rem;
+    padding: var(--space-4) var(--space-5);
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    box-shadow: 0 4px 18px rgb(0 0 0 / 0.15);
+    border: var(--border-line);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
 }
 
 .map-panel h1 {
     font-size: 1.5rem;
-    padding-right: 2rem;
+    padding-right: var(--space-8);
 }
 
 .map-panel h1 a {
@@ -131,27 +131,27 @@ const LEGEND = [
 }
 
 .map-panel h2 {
-    margin-top: 1.25rem;
+    margin-top: var(--space-5);
 }
 
 .map-panel-close {
     position: absolute;
-    top: 0.5rem;
-    right: 0.5rem;
+    top: var(--space-2);
+    right: var(--space-2);
 }
 
 .map-controls {
     position: absolute;
-    right: 0.75rem;
+    right: var(--space-3);
     bottom: 1.75rem;
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
-    padding: 0.6rem 0.75rem;
+    padding: 0.6rem var(--space-3);
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    box-shadow: 0 2px 10px rgb(0 0 0 / 0.12);
+    border: var(--border-line);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
 }
 
 .map-controls p {
@@ -167,7 +167,7 @@ const LEGEND = [
 
 .map-scale {
     height: 0.6rem;
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
     background: linear-gradient(to right, var(--map-1), var(--map-3), var(--map-5));
 }
 
@@ -212,24 +212,16 @@ input:checked + .map-dot {
 
     .map-panel {
         top: 45%;
-        right: 0.75rem;
-        bottom: 0.75rem;
+        right: var(--space-3);
+        bottom: var(--space-3);
         width: auto;
     }
 }
 
-/* MapLibre controls in the dark theme */
-:root[data-theme="dark"] .maplibregl-ctrl-group,
-:root[data-theme="dark"] .maplibregl-ctrl-attrib,
-:root[data-theme="dark"] .maplibregl-ctrl-scale {
-    filter: invert(0.9) hue-rotate(180deg);
-}
-
-@media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .maplibregl-ctrl-group,
-    :root:not([data-theme="light"]) .maplibregl-ctrl-attrib,
-    :root:not([data-theme="light"]) .maplibregl-ctrl-scale {
-        filter: invert(0.9) hue-rotate(180deg);
-    }
+/* the map's own labels are interactive */
+.interactive {
+    user-select: none;
+    cursor: pointer;
+    pointer-events: all;
 }
 </style>

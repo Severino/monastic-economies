@@ -1,3 +1,7 @@
+<template>
+    <div ref="container" class="places-map" role="region" aria-label="Map of places" />
+</template>
+
 <script setup lang="ts">
 import type { ExpressionSpecification, GeoJSONSource, Map as MlMap, MapLayerMouseEvent } from "maplibre-gl"
 import "maplibre-gl/dist/maplibre-gl.css"
@@ -234,6 +238,20 @@ watch(
 onBeforeUnmount(() => map?.remove())
 </script>
 
-<template>
-    <div ref="container" class="places-map" role="region" aria-label="Map of places" />
-</template>
+<!-- MapLibre builds its controls itself: they get no scope attribute -->
+<style>
+/* MapLibre controls in the dark theme */
+:root[data-theme="dark"] .maplibregl-ctrl-group,
+:root[data-theme="dark"] .maplibregl-ctrl-attrib,
+:root[data-theme="dark"] .maplibregl-ctrl-scale {
+    filter: invert(0.9) hue-rotate(180deg);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .maplibregl-ctrl-group,
+    :root:not([data-theme="light"]) .maplibregl-ctrl-attrib,
+    :root:not([data-theme="light"]) .maplibregl-ctrl-scale {
+        filter: invert(0.9) hue-rotate(180deg);
+    }
+}
+</style>

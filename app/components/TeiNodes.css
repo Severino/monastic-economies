@@ -1,0 +1,174 @@
+/*
+ * TEI rendering (TeiNodes.ts). Global, not scoped: the elements come from render functions and get no scope
+ * attribute, and they appear in several components (transcript, source description, person notes, footer).
+ * All classes start with tei- or rend-.
+ */
+
+/* This was implemented by us */
+.tei-container {
+    white-space: nowrap !important;
+    overflow-x: auto;
+    margin-top: var(--space-3);
+    margin-bottom: var(--space-3);
+
+}
+
+.tei-notes {
+    white-space: normal;
+}
+
+.tei-div {
+    display: inline !important;
+    margin-bottom: var(--space-4);
+    white-space: nowrap !important;
+
+}
+
+.tei-ab {
+    display: inline !important;
+    margin-bottom: 0.6rem;
+    white-space: nowrap !important;
+}*/
+
+.tei-head {
+    white-space: nowrap !important;
+    font-weight: var(--font-weight-bold);
+    margin-bottom: 0.6rem;
+} 
+
+.tei-lineno {
+    display: inline-block;
+    width: 2.2em;
+    margin-left: -2.6em;
+    margin-right: 0.4em;
+    text-align: right;
+    font-family: var(--font-ui);
+    font-size: 0.7rem;
+    color: var(--muted);
+    user-select: none;
+}
+
+.tei-lb-marker {
+    display: block;
+    height: 0;
+    position: relative;
+}
+
+.tei-lb-marker .tei-lineno {
+    position: absolute;
+    top: 0.95em;
+}
+
+.tei-hyphen {
+    color: var(--muted);
+}
+
+.tei-pb {
+    display: block;
+    width: fit-content;
+    margin: 1.1rem 0 0.4rem;
+    font: 0.75rem var(--font-ui);
+    color: var(--muted);
+    border: var(--border-line);
+    padding: 0 0.45em;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    scroll-margin-top: 14rem;
+}
+
+.tei-pb:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+/* manuscript pages skipped between two pages of the charter */
+.tei-pb.tei-gap {
+    width: auto;
+    margin: 1.4rem 0 0;
+    padding: 0.35rem var(--space-3);
+    font-style: italic;
+    text-align: center;
+    background: repeating-linear-gradient(45deg, var(--surface), var(--surface) 8px, var(--bg) 8px, var(--bg) 16px);
+    border-style: dashed;
+}
+
+.rend-red {
+    color: var(--red);
+}
+
+.rend-ital {
+    font-style: italic;
+}
+
+.rend-underline {
+    text-decoration: underline;
+}
+
+.rend-overstrike {
+    text-decoration: line-through;
+}
+
+.tei-del {
+    color: var(--muted);
+}
+
+.tei-add {
+    text-decoration: none;
+    vertical-align: super;
+    font-size: 0.8em;
+}
+
+.tei-supplied {
+    color: var(--muted);
+}
+
+.tei-entity {
+    text-decoration: none;
+}
+
+.tei-person {
+    color: var(--person);
+}
+
+.tei-place {
+    color: var(--place);
+}
+
+.tei-org {
+    color: var(--org);
+}
+
+.tei-unresolved {
+    color: inherit;
+}
+
+.tei-entity[data-role="issuer"] {
+    font-weight: var(--font-weight-bold);
+}
+
+a.tei-entity:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+    border-radius: var(--radius-xs);
+}
+
+.tei-action {
+    background: var(--action-bg);
+    border-radius: var(--radius-xs);
+    transition: background-color 0.15s;
+    scroll-margin-top: 14rem;
+}
+
+.tei-action.is-hover {
+    background: var(--hl);
+}
+
+.tei-action.is-current {
+    background: var(--hl-strong);
+}
+
+.tei-noteref a {
+    text-decoration: none;
+    font-family: var(--font-ui);
+    font-size: 0.75em;
+    padding: 0 0.15em;
+}

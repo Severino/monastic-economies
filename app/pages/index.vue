@@ -1,14 +1,3 @@
-<script setup lang="ts">
-import NavigationButton from "~/components/Buttons/NavigationButton.vue"
-import charterPlaceholder from "~/assets/images/charter-ai-placeholder.png"
-import personsPlaceholder from "~/assets/images/persons-ai-placeholder.png"
-import mapPlaceholder from "~/assets/images/map-ai-placeholder.png"
-
-const { data: catalog } = await useCatalog()
-const { data: persons } = await usePersons()
-const { data: places } = await usePlaces()
-</script>
-
 <template>
     <div class="container home">
         <h1>Monastic Economies</h1>
@@ -33,3 +22,29 @@ const { data: places } = await usePlaces()
         </nav>
     </div>
 </template>
+
+<script setup lang="ts">
+import NavigationButton from "~/components/Buttons/NavigationButton.vue"
+import charterPlaceholder from "~/assets/images/charter-ai-placeholder.png"
+import personsPlaceholder from "~/assets/images/persons-ai-placeholder.png"
+import mapPlaceholder from "~/assets/images/map-ai-placeholder.png"
+
+const { data: catalog } = await useCatalog()
+const { data: persons } = await usePersons()
+const { data: places } = await usePlaces()
+</script>
+
+<style scoped>
+.home .lead {
+    font-family: var(--font-text);
+    font-size: 1.15rem;
+    max-width: 40rem;
+}
+
+.entry-points {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+}
+</style>

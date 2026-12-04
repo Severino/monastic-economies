@@ -1,3 +1,16 @@
+<template>
+    <button
+        type="button"
+        class="icon-btn theme-toggle"
+        :aria-label="dark ? 'Switch to light mode' : 'Switch to dark mode'"
+        :title="dark ? 'Switch to light mode' : 'Switch to dark mode'"
+        @click="toggle"
+    >
+        <Sun v-if="dark" :size="18" aria-hidden="true" />
+        <Moon v-else :size="18" aria-hidden="true" />
+    </button>
+</template>
+
 <script setup lang="ts">
 import { Moon, Sun } from "lucide-vue-next"
 
@@ -33,16 +46,3 @@ onMounted(() => {
 })
 onBeforeUnmount(() => media?.removeEventListener("change", sync))
 </script>
-
-<template>
-    <button
-        type="button"
-        class="icon-btn theme-toggle"
-        :aria-label="dark ? 'Switch to light mode' : 'Switch to dark mode'"
-        :title="dark ? 'Switch to light mode' : 'Switch to dark mode'"
-        @click="toggle"
-    >
-        <Sun v-if="dark" :size="18" aria-hidden="true" />
-        <Moon v-else :size="18" aria-hidden="true" />
-    </button>
-</template>

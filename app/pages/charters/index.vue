@@ -1,3 +1,48 @@
+<template>
+    <div class="container">
+        <div class="page-head">
+            <h1>Charters</h1>
+            <NuxtLink
+                to="/charters"
+                class="btn reset"
+                :class="{ disabled: !active }"
+                :aria-disabled="!active"
+                :tabindex="active ? undefined : -1"
+            >
+                <RotateCcw :size="15" />Reset filters
+            </NuxtLink>
+        </div>
+        <form class="filters" role="search" @submit.prevent>
+            <SearchField v-model="text" placeholder="Search text, persons, places…" label="Full-text search" />
+            <div class="filter-row">
+                <FilterSelect
+                    :model-value="q('person')"
+                    :options="options.persons"
+                    all-label="All persons"
+                    aria-label="Person"
+                    @update:model-value="setQuery('person', $event)"
+                />
+                <FilterSelect
+                    :model-value="q('place')"
+                    :options="options.places"
+                    all-label="All places"
+                    aria-label="Place"
+                    @update:model-value="setQuery('place', $event)"
+                />
+                <FilterSelect
+                    :model-value="q('action')"
+                    :options="options.actions"
+                    all-label="All actions"
+                    aria-label="Action"
+                    @update:model-value="setQuery('action', $event)"
+                />
+            </div>
+        </form>
+        <p class="muted">{{ results.length }} of {{ catalog?.length ?? 0 }} charters</p>
+        <CharterList :entries="results" :highlight="highlight" :snippets="snippets" />
+    </div>
+</template>
+
 <script setup lang="ts">
 import { RotateCcw } from "lucide-vue-next"
 import { queryTerms, searchDocs, snippet, type SearchDoc } from "#shared/search"
@@ -79,47 +124,29 @@ const snippets = computed(() => {
 const active = computed(() => ["q", "person", "place", "action"].some((k) => q(k)))
 </script>
 
-<template>
-    <div class="container">
-        <div class="page-head">
-            <h1>Charters</h1>
-            <NuxtLink
-                to="/charters"
-                class="btn reset"
-                :class="{ disabled: !active }"
-                :aria-disabled="!active"
-                :tabindex="active ? undefined : -1"
-            >
-                <RotateCcw :size="15" />Reset filters
-            </NuxtLink>
-        </div>
-        <form class="filters" role="search" @submit.prevent>
-            <SearchField v-model="text" placeholder="Search text, persons, places…" label="Full-text search" />
-            <div class="filter-row">
-                <FilterSelect
-                    :model-value="q('person')"
-                    :options="options.persons"
-                    all-label="All persons"
-                    aria-label="Person"
-                    @update:model-value="setQuery('person', $event)"
-                />
-                <FilterSelect
-                    :model-value="q('place')"
-                    :options="options.places"
-                    all-label="All places"
-                    aria-label="Place"
-                    @update:model-value="setQuery('place', $event)"
-                />
-                <FilterSelect
-                    :model-value="q('action')"
-                    :options="options.actions"
-                    all-label="All actions"
-                    aria-label="Action"
-                    @update:model-value="setQuery('action', $event)"
-                />
-            </div>
-        </form>
-        <p class="muted">{{ results.length }} of {{ catalog?.length ?? 0 }} charters</p>
-        <CharterList :entries="results" :highlight="highlight" :snippets="snippets" />
-    </div>
-</template>
+<style scoped>
+.page-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+}
+
+.filters {
+    display: grid;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+}
+
+.filter-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+}
+
+@media (max-width: 600px) {
+    .filter-row {
+        grid-template-columns: 1fr;
+    }
+}
+</style>

@@ -1,3 +1,37 @@
+<template>
+    <div class="container">
+        <h1>Persons</h1>
+        <SearchField v-model="text" placeholder="Search persons…" label="Search persons" />
+        <p class="muted">{{ list.length }} person{{ list.length === 1 ? "" : "s" }}</p>
+        <nav v-if="groups.length > 1" class="letter-nav" aria-label="Jump to letter">
+            <a v-for="[letter] in groups" :key="letter" :href="`#letter-${letter}`">{{ letter }}</a>
+        </nav>
+        <section v-for="[letter, items] in groups" :key="letter" class="letter-group">
+            <h2 :id="`letter-${letter}`">{{ letter }}</h2>
+            <ul class="person-list">
+                <li v-for="p in items" :key="p.id">
+                    <component
+                        :is="sexIcon(p.sex).icon"
+                        :size="15"
+                        class="sex-icon"
+                        :class="{ unknown: sexIcon(p.sex).label === 'sex unknown' }"
+                        :aria-label="sexIcon(p.sex).label"
+                        role="img"
+                    />
+                    <NuxtLink
+                        :to="`/persons/${p.id}`"
+                        :title="p.altNames.length ? `also: ${p.altNames.join(', ')}` : undefined"
+                        >{{ p.name }}</NuxtLink
+                    >
+                    <span class="muted small">
+                        {{ p.charters.length }} charter{{ p.charters.length === 1 ? "" : "s" }}</span
+                    >
+                </li>
+            </ul>
+        </section>
+    </div>
+</template>
+
 <script setup lang="ts">
 import { CircleDashed, Mars, Venus } from "lucide-vue-next"
 import { matchesAll, queryTerms } from "#shared/search"
@@ -47,42 +81,49 @@ function sexIcon(s?: string) {
 }
 </script>
 
-<template>
-    <div class="container">
-        <h1>Persons</h1>
-        <SearchField v-model="text" placeholder="Search persons…" label="Search persons" />
-        <p class="muted">{{ list.length }} person{{ list.length === 1 ? "" : "s" }}</p>
-        <nav v-if="groups.length > 1" class="letter-nav" aria-label="Jump to letter">
-            <a v-for="[letter] in groups" :key="letter" :href="`#letter-${letter}`">{{ letter }}</a>
-        </nav>
-        <section v-for="[letter, items] in groups" :key="letter" class="letter-group">
-            <h2 :id="`letter-${letter}`">{{ letter }}</h2>
-            <ul class="person-list">
-                <li v-for="p in items" :key="p.id">
-                    <component
-                        :is="sexIcon(p.sex).icon"
-                        :size="15"
-                        class="sex-icon"
-                        :class="{ unknown: sexIcon(p.sex).label === 'sex unknown' }"
-                        :aria-label="sexIcon(p.sex).label"
-                        role="img"
-                    />
-                    <NuxtLink
-                        :to="`/persons/${p.id}`"
-                        :title="p.altNames.length ? `also: ${p.altNames.join(', ')}` : undefined"
-                        >{{ p.name }}</NuxtLink
-                    >
-                    <span class="muted small">
-                        {{ p.charters.length }} charter{{ p.charters.length === 1 ? "" : "s" }}</span
-                    >
-                </li>
-            </ul>
-        </section>
-    </div>
-</template>
-
-<style lang="css" scoped>
+<style scoped>
 a {
     text-decoration: none;
+}
+
+.letter-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.7rem;
+    margin: var(--space-2) 0 var(--space-4);
+    font-family: var(--font-ui);
+}
+
+.letter-group h2 {
+    margin: 1.2rem 0 0.4rem;
+    padding-bottom: 0.2rem;
+    border-bottom: var(--border-line);
+    font-size: 1.1rem;
+    scroll-margin-top: calc(var(--header-h) + 0.5rem);
+}
+
+.person-list {
+    columns: 16rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.person-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    padding: 0.15rem 0;
+    break-inside: avoid;
+}
+
+.sex-icon {
+    flex: none;
+    align-self: center;
+    color: var(--muted);
+}
+
+.sex-icon.unknown {
+    opacity: 0.4;
 }
 </style>

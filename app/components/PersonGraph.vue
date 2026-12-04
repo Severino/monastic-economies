@@ -1,3 +1,27 @@
+<template>
+    <div class="person-graph-wrap">
+        <div ref="container" class="person-graph" />
+        <PersonTips :tips="view.tips.value" />
+        <div v-if="legend.length" class="relation-legend" role="group" aria-label="Links followed">
+            <button
+                v-for="e in legend"
+                :key="e.name"
+                type="button"
+                class="legend-entry"
+                :class="{ off: !filters.relationOn(e.name), charters: e.charters }"
+                :aria-pressed="filters.relationOn(e.name)"
+                :title="filters.relationOn(e.name) ? 'Click to leave out' : 'Click to follow again'"
+                @click="filters.toggleRelation(e.name)"
+            >
+                <span class="swatch" />{{ e.name }}
+            </button>
+            <button type="button" class="link-btn small" :disabled="!anyOff" @click="filters.showAllRelations()">
+                Show all
+            </button>
+        </div>
+    </div>
+</template>
+
 <script setup lang="ts">
 import type { Person, PersonNetwork } from "#shared/types"
 import type { Fan, LiveNode, Rope } from "~/composables/useLiveLayout"
@@ -426,26 +450,92 @@ onMounted(render)
 onBeforeUnmount(() => renderId++)
 </script>
 
-<template>
-    <div class="person-graph-wrap">
-        <div ref="container" class="person-graph" />
-        <PersonTips :tips="view.tips.value" />
-        <div v-if="legend.length" class="relation-legend" role="group" aria-label="Links followed">
-            <button
-                v-for="e in legend"
-                :key="e.name"
-                type="button"
-                class="legend-entry"
-                :class="{ off: !filters.relationOn(e.name), charters: e.charters }"
-                :aria-pressed="filters.relationOn(e.name)"
-                :title="filters.relationOn(e.name) ? 'Click to leave out' : 'Click to follow again'"
-                @click="filters.toggleRelation(e.name)"
-            >
-                <span class="swatch" />{{ e.name }}
-            </button>
-            <button type="button" class="link-btn small" :disabled="!anyOff" @click="filters.showAllRelations()">
-                Show all
-            </button>
-        </div>
-    </div>
-</template>
+<style scoped>
+.person-graph-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+}
+
+.person-graph {
+    position: absolute;
+    inset: 0;
+}
+
+@media (max-width: 899px) {
+    .person-graph-wrap {
+        height: 70vh;
+        flex: none;
+    }
+}
+
+/* person graph: legend of the link types followed (bottom right, toggles) */
+.relation-legend {
+    position: absolute;
+    right: var(--space-2);
+    bottom: var(--space-2);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.1rem;
+    max-width: min(14rem, 60%);
+    max-height: calc(100% - 1rem);
+    overflow-y: auto;
+    padding: 0.4rem var(--space-2);
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    border: var(--border-line);
+    border-radius: var(--radius-md);
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+}
+
+.legend-entry {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.1rem var(--space-1);
+    border: none;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.legend-entry:hover {
+    background: var(--action-bg);
+}
+
+.legend-entry .swatch {
+    flex: none;
+    width: 1.1rem;
+    height: 3px;
+    border-radius: var(--radius-xs);
+    background: var(--relation);
+}
+
+.legend-entry.charters .swatch {
+    background: var(--muted);
+}
+
+.legend-entry.off {
+    color: var(--muted);
+    text-decoration: line-through;
+}
+
+.legend-entry.off .swatch {
+    background: var(--border);
+}
+
+.relation-legend .link-btn {
+    align-self: flex-end;
+    margin-top: 0.2rem;
+}
+
+.relation-legend .link-btn:disabled {
+    color: var(--muted);
+    opacity: 0.5;
+    cursor: default;
+}
+</style>
