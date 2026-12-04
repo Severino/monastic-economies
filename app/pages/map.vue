@@ -1,29 +1,14 @@
 <template>
     <div class="map-page">
         <ClientOnly>
-            <PlacesMap
-                :selected="selected"
-                :show-empty="showEmpty"
-                @select="select"
-            />
+            <PlacesMap :selected="selected" :show-empty="showEmpty" @select="select" />
             <template #fallback>
                 <div class="places-map" />
             </template>
         </ClientOnly>
-        <aside
-            v-if="place"
-            class="map-panel"
-        >
-            <button
-                type="button"
-                class="icon-btn map-panel-close"
-                aria-label="Close"
-                @click="select()"
-            >
-                <X
-                    :size="18"
-                    aria-hidden="true"
-                />
+        <aside v-if="place" class="map-panel">
+            <button type="button" class="icon-btn map-panel-close" aria-label="Close" @click="select()">
+                <X :size="18" aria-hidden="true" />
             </button>
             <p class="eyebrow">
                 Place<template v-if="place.types.length"> · {{ place.types.join(", ") }}</template>
@@ -32,44 +17,25 @@
                 <NuxtLink :to="`/places/${place.id}`">{{ placeName(place) }}</NuxtLink>
             </h1>
             <h2>Charters ({{ entries.length }})</h2>
-            <CharterList
-                :entries="entries"
-                :roles="roles"
-            />
+            <CharterList :entries="entries" :roles="roles" />
         </aside>
-        <div
-            class="map-controls small"
-            :class="{ 'has-panel': place }"
-        >
+        <div class="map-controls small" :class="{ 'has-panel': place }">
             <div class="map-legend">
                 <label class="muted">Charters</label>
-                <span
-                    class="map-scale"
-                    aria-hidden="true"
-                />
-                <span class="map-scale-labels muted"><span
-                        v-for="l in LEGEND"
-                        :key="l.label"
-                    >{{ l.label }}</span></span>
+                <span class="map-scale" aria-hidden="true" />
+                <span class="map-scale-labels muted"
+                    ><span v-for="l in LEGEND" :key="l.label">{{ l.label }}</span></span
+                >
             </div>
             <label class="map-toggle interactive">
                 <label>
-                    <input
-                        v-model="showEmpty"
-                        type="checkbox"
-                        style="display: none;"
-                    />
-                    <div class="map-dot">
-                    </div>
+                    <input v-model="showEmpty" type="checkbox" style="display: none" />
+                    <div class="map-dot"></div>
                 </label>
-
 
                 Places without charters ({{ withoutCharters }})
             </label>
-            <p
-                v-if="withoutCoords"
-                class="muted"
-            >
+            <p v-if="withoutCoords" class="muted">
                 {{ withoutCoords }} {{ withoutCoords === 1 ? "place has" : "places have" }} no coordinates.
             </p>
         </div>
@@ -123,7 +89,6 @@ const LEGEND = [
     { label: "5+", color: "var(--map-5)" },
 ]
 </script>
-
 
 <style>
 .map-page {
@@ -236,7 +201,6 @@ input:checked + .map-dot {
     border-radius: 50%;
     border-width: 1px;
 
-    
     border-style: dotted;
     background: transparent;
 }
@@ -262,7 +226,6 @@ input:checked + .map-dot {
 }
 
 @media (prefers-color-scheme: dark) {
-
     :root:not([data-theme="light"]) .maplibregl-ctrl-group,
     :root:not([data-theme="light"]) .maplibregl-ctrl-attrib,
     :root:not([data-theme="light"]) .maplibregl-ctrl-scale {

@@ -22,8 +22,45 @@ export type TeiNode =
 export interface PageRef {
     id: string // surface xml:id, e.g. "f-2v"
     label: string // "2v"
-    image: string // graphic/@url
+    /** plain image: path below /images/ (set by the build) or a full URL; "" if none */
+    image: string
+    /** IIIF Image API service: URL of its info.json */
     iiif?: string
+    /** IIIF Presentation manifest (facsimile/@sameAs) the page was looked up in */
+    manifest?: string
+    /** canvas of that manifest (surface/@sameAs, or found by label) */
+    canvas?: string
+    /** manuscript pages without transcription in this charter, before this page (page labels, in order) */
+    gapBefore?: string[]
+}
+
+/** A charter on a facsimile page (for the page list of a whole manuscript). */
+export interface FacsimileCharter {
+    id: CharterId
+    collection: string
+    number: string
+    title: string
+}
+
+/** One page of a whole manuscript (all canvases of a IIIF manifest). */
+export interface FacsimilePage {
+    /** page key, used in ?page=: the charter's pb/@n where a charter has the page, else the canvas label */
+    label: string
+    iiif?: string
+    image?: string
+    /** small preview image URL */
+    thumb?: string
+    /** charters (partly) on this page */
+    charters: FacsimileCharter[]
+    /** never half of a double page (IIIF "non-paged", or a canvas that already shows both facing pages) */
+    single?: boolean
+}
+
+/** public/data/facsimiles/<key>.json, fetched by the viewer in the browser */
+export interface Facsimile {
+    /** the manifest says the book is meant to be shown as double pages (IIIF behavior "paged") */
+    paged?: boolean
+    pages: FacsimilePage[]
 }
 
 export type EntityKind = "person" | "place" | "org" | "unresolved"
@@ -48,6 +85,10 @@ export interface Charter {
     number: string
     altNumber?: string
     title: string
+    /** key of the whole manuscript's page list (public/data/facsimiles/<key>.json), when it comes from a IIIF manifest */
+    facsimile?: string
+    /** manuscript pages without transcription after the charter's last page (page labels, in order) */
+    gapAfter?: string[]
     date: DateSpec
     locus: { from?: string; to?: string }
     language?: string

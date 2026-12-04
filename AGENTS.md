@@ -17,7 +17,7 @@ UI language: **English**.
   No SaxonJS/XSLT. TEI → JSON in `public/data`, then Nuxt renders from that JSON.
 - **Nuxt 4 / Vue 3.** Icons: **Lucide** (`lucide-vue-next`, slim strokes: `.lucide { stroke-width: 1.5 }`; no other icon sets, no inline SVG icons). Search: plain substring scan in `shared/search.ts` (no search library; see Search). Map: **MapLibre** (planned). Person network: **sigma.js 4** (+ graphology, layout with **d3-force**), loaded client-only.
 - During prerendering, data is read through `server/api/data/[...path]` (Nitro server assets);
-  in the browser, pages use the prerendered payloads. Only the search data (`search.json`) and the person network for the graph (`network.json`) are fetched from `/data/`.
+  in the browser, pages use the prerendered payloads. Only the search data (`search.json`), the person network for the graph (`network.json`) and the page lists of whole manuscripts (`facsimiles/*.json`) are fetched from `/data/`.
 
 ## Coding Style
 
@@ -42,6 +42,17 @@ UI language: **English**.
 - Facsimile images live in `<data>/images/<collection>/` (or `<data>/images/` when names are unique), named as in
   `graphic/@url`. The build copies the used ones to `public/images/` (git-ignored) and reports missing ones;
   full URLs in `@url` are used as they are. `fixtures/images/` holds placeholder images only.
+- IIIF: a `<graphic>` whose `@url` ends in `info.json` (or with `@mimeType="application/ld+json"`, then `/info.json` is
+  appended) is a IIIF Image API service (`page.iiif`). A surface may hold both a IIIF graphic and a plain one; the viewer
+  prefers IIIF and falls back to the plain image. `fixtures/xml/fulda/003.xml` uses the public iiif.io reference image.
+- IIIF manifests (Presentation API v2/v3, URL or a path relative to the charter file), two forms:
+  `facsimile/@sameAs` = manifest with `surface/@sameAs` = canvas id (optional); or, without a manifest on `facsimile`,
+  `surface/@sameAs` = manifest. A surface without `xml:id` (or no surface at all under a `facsimile` with a manifest)
+  stands for every page break of the charter: one page per `pb/@n` (id `f-<n>`). The build (`scripts/build-data/iiif.ts`) gives each page without its own IIIF graphic the
+  image service of its canvas: by canvas id, else the canvas whose label matches the page label
+  (`fol. 3r`, `[3r]` = `3r`). Manifest URLs are fetched on every build and cached in `<data>/iiif-cache/`; when the fetch
+  fails the cached copy is used (warning). Unknown canvases are warnings. Examples: `fixtures/xml/fulda/002.xml`
+  (first form) and `001.xml` (second form), both with `fixtures/iiif/pu424-manifest.json`.
 - When real data shows a structure the fixtures don't cover, add a pseudonymized example to `fixtures/`.
   The pseudonymize tool keeps structure, IDs and enumerated attributes and replaces all words.
 
@@ -88,15 +99,35 @@ UI language: **English**.
 - Actions (`rs[@type]`) are subtle: grey background in the text, small grey uppercase badges in the header,
   plain small uppercase text in lists (no badge styling). Hover highlights in yellow; a badge click jumps to
   the next occurrence and keeps it highlighted until the next click.
-- Page breaks render on their own line; line numbers always sit next to their line.
+- Page breaks render on their own line; line numbers always sit next to their line. Manuscript pages without a
+  transcription in the charter get a placeholder line in the text flow, runs collapsed: "fol. 3r: no transcription",
+  "fol. 3r–5v: no transcription (6 pages)". With a IIIF manifest **every** page of it is accounted for: before the
+  next transcribed page (`page.gapBefore`) or after the last one (`charter.gapAfter`); without a manifest only the
+  folios between two pages (arithmetic on labels like `3r`/`4v`). Clicking a placeholder shows its first page; picking
+  one of its pages in the pager scrolls the transcript to it, and scrolling the transcript past it keeps the viewer in
+  sync. The header then says "fol. X has no transcription in this charter" (links other charters on that page).
 - Header is sticky. First row: collection and charter number left; manuscript shelfmark, date, folios and language
   right, each as a Lucide icon + plain text (no badge styling; language uppercase).
 - Below the transcript a footer shows manuscript (`msIdentifier`), `respStmt`, `funder` and `publicationStmt`.
 - Legend toggles highlighting per category; "Line breaks", "Glossary" and "Source" are toggle buttons
   (coloured when on, grey when off). Glossary and Source (all `sourceDesc` fields: summary, charter, manuscript,
   physical description) are side panels that slide in over the facsimile; only one is open at a time.
-- The facsimile pane shows one page, filling the pane; a pager with page tiles at the bottom
-  (arrow keys when focused) switches pages and follows the transcript scroll.
+- The facsimile pane shows one page in **OpenSeadragon** (client-only, dynamic import, canvas drawer so external
+  images need no CORS): wheel/pinch zooms at the pointer, drag pans; own Lucide controls top right (zoom out, slider,
+  zoom in, percentage, fit page) instead of OpenSeadragon's image buttons. On touch devices `cooperativeGestures`
+  is on (one finger scrolls the page, two fingers zoom). A page shown whole stays whole when the pane resizes.
+- After the zoom controls: **double pages** toggle (stored in `localStorage`, `monastic-economies:facsimile-double`;
+  without a stored choice on when the manifest says `behavior`/`viewingHint` "paged") and **full screen** (Fullscreen
+  API on the whole viewer incl. pager; hidden where unsupported, e.g. iPhone). Pairs: verso + next recto (`2v`|`3r`)
+  when labels are folios, else the IIIF "paged" layout (first page alone, then pairs); canvases marked "non-paged" or
+  "facing-pages" stand alone. Both pages open side by side in one OpenSeadragon view; previous/next move by spread.
+- Pages: the charter's own, or, when they come from a IIIF manifest, **every page of the manuscript**
+  (`public/data/facsimiles/<key>.json`, written by the build with the charters on each page, fetched in the browser
+  like `network.json`; `charter.facsimile` is the key). The pager at the bottom shows page previews (manifest
+  thumbnail, else a small IIIF rendition; a preview that fails to load shows the `.img-missing` stripes; the charter's own pages have an accent dot; ←/→, Home/End when focused),
+  follows the transcript scroll, and for more than 5 pages adds first / previous / page input (folio such as `3r`, or
+  a page number) / next / last. `?page=` may name a page outside the charter: the charter header then says
+  "fol. X is not part of this charter", links the charters on that page and offers "Back to fol. …".
 - Choose-one controls (view switch, steps, sex filter) use `RadioGroup.vue` (segmented `view-switch` look,
   `role="radiogroup"`, arrow keys move the selection).
 - Colours are CSS custom properties on `:root`; reuse them. Dark theme: follows the system by default; the

@@ -45,14 +45,55 @@ export function parseCharter(tei: El, ctx: CharterContext): Charter {
     const physDesc = child(msDesc, "physDesc")
 
     // --- facsimile -----------------------------------------------------------
-    const pages: PageRef[] = children(child(tei, "facsimile"), "surface").map((s) => {
+    // A surface may hold several <graphic>s: a plain image (file name or URL) and/or a
+    // IIIF Image API service, recognised by a url ending in "info.json" or by
+    // @mimeType="application/ld+json". The viewer prefers IIIF and falls back to the image.
+    // IIIF manifests are resolved by the build (iiif.ts), canvases matched by id or label
+    // ("fol. 3r" = "3r"). Two ways to name one:
+    // - facsimile/@sameAs = manifest; surface/@sameAs (optional) = canvas id of that page.
+    // - surface/@sameAs = manifest (no manifest on facsimile). A surface like that with
+    //   xml:id is one page; without xml:id it stands for every page break of the charter
+    //   (pb/@n), so the folio labels pick the canvases.
+    const facsimile = child(tei, "facsimile")
+    const manifest = attr(facsimile, "sameAs")?.trim() || undefined
+    const bodyEl = path(tei, "text", "body")
+    const breaks = bodyEl ? descendants(bodyEl, "pb").map((pb) => attr(pb, "n")?.trim() ?? "") : []
+    const pages: PageRef[] = []
+    for (const s of children(facsimile, "surface")) {
         const id = xmlId(s) ?? ""
-        return { id, label: id.replace(/^f-/, ""), image: attr(child(s, "graphic"), "url") ?? "" }
-    })
+        const sameAs = attr(s, "sameAs")?.trim() || undefined
+        // a surface without xml:id naming a manifest (or under a facsimile that names one) stands
+        // for every page break of the charter
+        if (!id && (manifest || sameAs)) {
+            const m = manifest ?? sameAs!
+            if (!breaks.some(Boolean))
+                ctx.issue("warning", `<surface> without xml:id for manifest ${m}, but the text has no <pb n>`)
+            for (const n of new Set(breaks.filter(Boolean)))
+                if (!pages.some((p) => p.label === n)) pages.push({ id: `f-${n}`, label: n, image: "", manifest: m })
+            continue
+        }
+        const page: PageRef = { id, label: id.replace(/^f-/, ""), image: "" }
+        if (manifest) {
+            page.manifest = manifest
+            if (sameAs) page.canvas = sameAs
+        } else if (sameAs) page.manifest = sameAs
+        for (const g of children(s, "graphic")) {
+            const url = attr(g, "url")?.trim()
+            if (!url) continue
+            const iiif = /\/info\.json$/i.test(url) || /ld\+json/i.test(attr(g, "mimeType") ?? "")
+            if (iiif && !page.iiif) page.iiif = /\/info\.json$/i.test(url) ? url : url.replace(/\/?$/, "/info.json")
+            else if (!iiif && !page.image) page.image = url
+        }
+        if (!page.image && !page.iiif && !page.manifest)
+            ctx.issue("warning", `<surface xml:id="${id}"> has no <graphic url>`)
+        pages.push(page)
+    }
+    // <facsimile sameAs="manifest"/> with no surfaces at all: one page per page break
+    if (manifest && !pages.length)
+        for (const n of new Set(breaks.filter(Boolean))) pages.push({ id: `f-${n}`, label: n, image: "", manifest })
     const pageIds = new Set(pages.map((p) => p.id))
 
     // --- body ----------------------------------------------------------------
-    const bodyEl = path(tei, "text", "body")
     const body = tree(bodyEl, ctx)
 
     if (bodyEl) {
