@@ -18,10 +18,12 @@ export default defineNuxtConfig({
             htmlAttrs: { lang: "en" },
             script: [
                 {
-                    // apply a stored light/dark choice before the first paint (no flash)
+                    // set the theme before the first paint (no flash): the stored choice, else the
+                    // system setting. The CSS only knows :root (light) and [data-theme="dark"].
                     innerHTML:
-                        "try{var t=localStorage.getItem('monastic-economies:theme');" +
-                        "if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}",
+                        "var t;try{t=localStorage.getItem('monastic-economies:theme')}catch(e){}" +
+                        "if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';" +
+                        "document.documentElement.dataset.theme=t",
                     tagPosition: "head",
                 },
             ],

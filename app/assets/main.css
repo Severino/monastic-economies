@@ -61,7 +61,7 @@
     --shadow-lg: 0 8px 24px rgb(0 0 0 / 0.15);
 }
 
-/* dark theme: only when the user picked it (ThemeToggle sets data-theme on <html>); light by default */
+/* dark theme: data-theme on <html>, set from the stored choice or the system setting (nuxt.config, ThemeToggle) */
 :root[data-theme="dark"] {
     --bg: #171614;
     --surface: #201f1c;

@@ -1,6 +1,6 @@
 /**
- * Whether the dark theme is active: `data-theme="dark"` on <html> (set by ThemeToggle,
- * light otherwise). Only meaningful after mount; during SSR it is `false`.
+ * Whether the dark theme is active: `data-theme="dark"` on <html> (set from the stored
+ * choice or the system setting, see ThemeToggle). Only meaningful after mount; during SSR it is `false`.
  */
 export function useDarkTheme() {
     const dark = ref(false)

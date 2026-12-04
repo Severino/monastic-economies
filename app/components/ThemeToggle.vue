@@ -15,23 +15,45 @@
 <script setup lang="ts">
 import { Moon, Sun } from "lucide-vue-next"
 
-// Light unless the user picked dark: a click switches to the other theme and stores it;
-// the stored choice is applied before the first paint (see nuxt.config).
+// The theme is data-theme on <html>: set before the first paint from the stored choice,
+// else the system setting (see nuxt.config). Without a stored choice it follows the system
+// while the page is open; a click switches to the other theme and stores it.
 const STORAGE_KEY = "monastic-economies:theme"
 const dark = ref(false)
+let media: MediaQueryList | undefined
 
-const sync = () => (dark.value = document.documentElement.dataset.theme === "dark")
+function stored() {
+    try {
+        const t = localStorage.getItem(STORAGE_KEY)
+        return t === "light" || t === "dark" ? t : null
+    } catch {
+        return null
+    }
+}
+
+function apply(theme: "light" | "dark") {
+    document.documentElement.dataset.theme = theme
+    dark.value = theme === "dark"
+}
+
+const followSystem = () => {
+    if (!stored()) apply(media?.matches ? "dark" : "light")
+}
 
 function toggle() {
     const next = dark.value ? "light" : "dark"
-    document.documentElement.dataset.theme = next
+    apply(next)
     try {
         localStorage.setItem(STORAGE_KEY, next)
     } catch {
         /* storage unavailable: still switch for this visit */
     }
-    sync()
 }
 
-onMounted(sync)
+onMounted(() => {
+    media = window.matchMedia("(prefers-color-scheme: dark)")
+    media.addEventListener("change", followSystem)
+    dark.value = document.documentElement.dataset.theme === "dark"
+})
+onBeforeUnmount(() => media?.removeEventListener("change", followSystem))
 </script>
