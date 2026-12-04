@@ -25,7 +25,6 @@ export const placeName = (p?: Place) => p?.names[0]?.name ?? "?"
 export const orgName = (o?: Org) => o?.names[0]?.name ?? "?"
 
 export function formatDateHuman(d?: { when?: string; from?: string; to?: string }) {
-    console.log("HUMAN", d)
     if (!d) return ""
     const format = (text: string) => {
         return new Date(text).toLocaleDateString("en", {
