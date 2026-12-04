@@ -14,6 +14,8 @@
     --unresolved: #9a9a9a;
     /* Bible references (<ref type="biblical">) */
     --bible: #a3324f;
+    /* references to other charters (<ref type="charter">) */
+    --charter-ref: #9a5b00;
     --action-bg: #ecebe7;
     --hl: #ffe98a;
     --hl-strong: #ffd84a;
@@ -75,6 +77,7 @@
     --place: #79c99a;
     --org: #c4a3ee;
     --bible: #ec8fa6;
+    --charter-ref: #e3ac5c;
     --action-bg: #2d2b27;
     --hl: #5c4c12;
     --hl-strong: #7a6414;

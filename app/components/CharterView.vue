@@ -210,6 +210,15 @@
                             <template v-else>{{ charter.edition.funder.name }}</template>
                         </dd>
                     </div>
+                    <div v-if="charter.referencedBy?.length">
+                        <dt>Referenced in</dt>
+                        <dd class="referenced-by">
+                            <NuxtLink v-for="r in charter.referencedBy" :key="r.id" :to="`/charters/${r.id}`">
+                                {{ r.title || r.id
+                                }}<span v-if="formatDate(r.date)" class="muted"> · {{ formatDate(r.date) }}</span>
+                            </NuxtLink>
+                        </dd>
+                    </div>
                     <div v-if="charter.edition.publication?.length">
                         <dt>Publication</dt>
                         <dd><TeiNodes :nodes="charter.edition.publication" /></dd>
@@ -232,7 +241,11 @@ const { data: persons } = await usePersons()
 const { data: places } = await usePlaces()
 const { data: orgs } = await useOrgs()
 const { toggle, isOn } = useLegend()
-const legend = computed(() => LEGEND.filter((l) => l.key !== "bible" || charter.value?.bibleRefs))
+const legend = computed(() =>
+    LEGEND.filter(
+        (l) => (l.key !== "bible" || charter.value?.bibleRefs) && (l.key !== "charter" || charter.value?.charterRefs),
+    ),
+)
 
 const route = useRoute()
 const router = useRouter()
@@ -617,6 +630,10 @@ const entities = computed(() => {
     background: var(--bible);
 }
 
+.legend-charter .swatch {
+    background: var(--charter-ref);
+}
+
 .legend-action .swatch {
     background: var(--action-bg);
     border: 1px solid var(--muted);
@@ -683,6 +700,12 @@ const entities = computed(() => {
 .charter-footer dd {
     margin: 0;
     color: var(--text);
+}
+
+.referenced-by {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
 }
 
 .charter-footer dd :deep(.tei-p) {
