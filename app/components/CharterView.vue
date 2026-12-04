@@ -176,7 +176,13 @@
             </header>
 
             <component :is="'style'" v-if="hoverCss">{{ hoverCss }}</component>
-            <div class="tei-container" @mouseover="onTextOver" @mouseleave="onTextLeave" @click="onTextClick" @keydown="onTextKey">
+            <div
+                class="tei-container"
+                @mouseover="onTextOver"
+                @mouseleave="onTextLeave"
+                @click="onTextClick"
+                @keydown="onTextKey"
+            >
                 <TeiText :charter="charter" :lines="lines" />
             </div>
 
@@ -464,7 +470,6 @@ const entities = computed(() => {
 </script>
 
 <style scoped>
-
 .pane.transcript {
     overflow: none !important;
     display: flex;
