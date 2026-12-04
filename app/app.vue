@@ -6,6 +6,7 @@
                 <NuxtLink to="/charters">Charters</NuxtLink>
                 <NuxtLink to="/persons">Persons</NuxtLink>
                 <NuxtLink to="/map">Map</NuxtLink>
+                <NuxtLink v-if="desktop" to="/import"> Data </NuxtLink>
             </nav>
             <div class="header-actions">
                 <ThemeToggle />
@@ -16,6 +17,11 @@
         </main>
     </div>
 </template>
+
+<script setup lang="ts">
+// the desktop app has an import page for the data
+const desktop = isDesktop
+</script>
 
 <style scoped>
 .site-header {

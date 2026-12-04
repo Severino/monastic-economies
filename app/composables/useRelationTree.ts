@@ -31,7 +31,7 @@ export function useRelationTree(id: MaybeRefOrGetter<string>) {
         `relation-tree-${toValue(id)}`,
         async (): Promise<RelationTree> => {
             const self = toValue(id)
-            const rel = await $fetch<RelationsFile>("/api/data/relations.json")
+            const rel = await fetchData<RelationsFile>("relations.json")
             const isPerson = (p: Id) => !persons.value || !!persons.value[p]
             const byPair = new Map<string, TreeLink>()
             const add = (a: Id, b: Id, directed: boolean, name: string) => {

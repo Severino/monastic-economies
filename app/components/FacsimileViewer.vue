@@ -212,7 +212,7 @@ interface Sheet {
     single?: boolean
 }
 
-const imageBase = useRuntimeConfig().public.imageBase
+const imageBase = isDesktop ? desktopImageBase() : useRuntimeConfig().public.imageBase
 const broken = ref<Record<string, boolean>>({})
 // graphic/@url is a path below /images/ (set by the build) or a full URL
 const src = (image: string) => (/^([a-z][a-z0-9+.-]*:|\/)/i.test(image) ? image : imageBase + image)
@@ -519,7 +519,7 @@ onMounted(async () => {
     })
     if (props.facsimile) {
         try {
-            manuscript.value = await $fetch<Facsimile>(`/data/facsimiles/${props.facsimile}.json`)
+            manuscript.value = await $fetch<Facsimile>(dataUrl(`facsimiles/${props.facsimile}.json`))
             // a book the manifest calls "paged" opens as double pages unless the viewer chose otherwise
             if (stored === null && manuscript.value.paged) double.value = true
             nextTick(() => centreTile(false))
