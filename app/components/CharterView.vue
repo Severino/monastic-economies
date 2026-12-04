@@ -176,7 +176,7 @@
             </header>
 
             <component :is="'style'" v-if="hoverCss">{{ hoverCss }}</component>
-            <div @mouseover="onTextOver" @mouseleave="onTextLeave" @click="onTextClick" @keydown="onTextKey">
+            <div class="tei-container" @mouseover="onTextOver" @mouseleave="onTextLeave" @click="onTextClick" @keydown="onTextKey">
                 <TeiText :charter="charter" :lines="lines" />
             </div>
 
@@ -464,6 +464,14 @@ const entities = computed(() => {
 </script>
 
 <style scoped>
+
+.pane.transcript {
+    overflow: none !important;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+}
+
 @media (max-width: 899px) {
     .pane.transcript {
         overflow: visible;
@@ -483,12 +491,12 @@ const entities = computed(() => {
 
 /* sticky charter header with action badges and legend */
 .charter-head {
-    position: sticky;
+    /* position: sticky; */
     top: calc(-1 * var(--space-6));
     z-index: 3;
     background: var(--bg);
     /* reach over the padding of the pane */
-    margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-5)) var(--space-4);
+    /* margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-5)) var(--space-4); */
     padding: var(--space-6) var(--space-5) 0.6rem;
     border-bottom: var(--border-line);
 }
@@ -638,8 +646,7 @@ const entities = computed(() => {
 
 /* edition / manuscript footer below the transcript */
 .charter-footer {
-    margin-top: 3rem;
-    padding-top: var(--space-4);
+    padding: var(--space-6) var(--space-5);
     border-top: var(--border-line);
     font-size: 0.82rem;
     color: var(--muted);

@@ -7,7 +7,7 @@
     --text: #1f1d1a;
     --muted: #685543;
     --border: #e3dfd6;
-    --accent: #3b1a08;
+    --accent: #ca682a;
     --person: #1f5fa8;
     --place: #2e7d4f;
     --org: #7b4bb3;
@@ -33,7 +33,7 @@
     /* relation names on the diagram lines */
     --relation-chip: #f4e8df;
     --font-text: "Source Serif 4 Variable", serif;
-    --font-weight-regular: 200;
+    --font-weight-regular: 400;
     --font-weight-bold: 500;
     --font-ui: "Geist Variable", sans-serif;
     --header-h: 3.5rem;
@@ -115,6 +115,8 @@
     --graph-faded: #4a4742;
     --relation: #e0a37c;
     --relation-chip: #3b2c22;
+    --font-weight-regular: 200;
+
 }
 
 :root {
